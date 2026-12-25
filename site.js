@@ -1,8 +1,12 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Preserve any active game in progress before reloading for an installed update.
 function canApplyUpdate() {
-  return count === 0;
+  if (typeof count !== 'undefined') return count === 0;
+  if (typeof window !== 'undefined' && typeof window.canApplyFoldUpdate === 'function') {
+    return window.canApplyFoldUpdate();
+  }
+  return true;
 }
 
 const installedMode = navigator.standalone === true ||

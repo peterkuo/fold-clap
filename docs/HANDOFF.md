@@ -1,41 +1,43 @@
-# fold-clap 接手紀錄
+# 專案交接（fold-clap）
 
-## 施工前查核與適用條件
+## 目標與使用情境
+- 建立全新原創純靜態離線網頁遊戲 **《FOLD 摺紙 / 對摺拍殺》（`fold-clap`）`v001 · Beta`**。
+- 支援手機單指全盤拖曳折紙與桌機滑鼠拖曳／點擊邊緣摺線點，提供即時 2.5D 半透明折紙預覽、重合拍碎金紅鎖定光暈、落單移印虛線落點預告、WebAudio 合成音效、無盡模式與每日一紙（Mulberry32 確定性種子）及一鍵複製 Emoji 摺痕戰報。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 使用者已確認的偏好、專案例外及原因
+- 首發試玩版標記為 `v001 · Beta`（`version.js` 維持 `const RELEASE = 'v001';`，UI 顯示 `v001 · Beta`）。
+- 保留 `by TaiOne` 純文字（不可點擊）、MIT License、零外部 CDN／音檔、`site.js` GoatCounter 固定路徑 `/fold-clap/`。
+- 遊戲 UI 完整支援 `zh-TW` 與 `en`（其他 16 語系保留範本外殼與說明頁，遊戲內文字自動回退英文）。
+- 本輪未更動 `webApps` 公開目錄（依主協調者指示，由主協調者統一收尾）。
 
-## 預覽編號
+## 檔案分工、資料保存、版本與快取機制
+- `engine.js`：純邏輯引擎（6×6 盤面、摺線鏡像、重合拍碎、落單移印、壽命 4→0 倒數、≥2 對時間共振 +1 上限 4、≥3 對紙張震波、無盡補點防孤兒死局、每日一紙 Mulberry32 與終局餘震清場、段位、Emoji 戰報）。
+- `app.js`：Canvas 2.5D 折紙繪製、和紙程序化紋理、單指全盤拖曳與摺線按鈕控制、粒子與震波動畫、WebAudio 合成音效、對稱圖騰繪製、`localStorage` 紀錄保存。
+- `index.html`、`style.css`：無印和紙極簡高對比介面，`touch-action: none` 防手勢捲動，0px 水平溢位。
+- `site.js`、`sw.js`、`download.js`、`versions.js`、`locales.js`：沿用 `webapp-kit` 離線快取、版本隔離與 GoatCounter 機制。
+- `localStorage` 鍵：`fold-clap.language`、`fold-clap.stats.v1`（最高分、最高單摺、每日最佳摺數、靜音狀態）。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 單檔離線版產生與驗收、授權和素材來源
+- 透過 `node tools/prepare-preview.mjs` 產生 `offline.html`（內嵌 `engine.js`、`app.js`、`locales.js`、`version.js`、`style.css` 與 MIT `LICENSE`）。
+- 全部視覺紋理、圖示（`tools/icons.mjs` 產生）與音效皆為純程式生成，無第三方素材或外部 CDN。
 
-## 歷史版本
+## 本機預覽、測試、建置及發布指令
+```sh
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node tools/preview.mjs
+```
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 儲存庫：`https://github.com/peterkuo/fold-clap`（public, branch `main`）
+- GitHub Pages：`https://peterkuo.github.io/fold-clap/`（source: `main` `/`）
 
-## 正式站瀏覽統計
+## 已測項目與結果、實機待測項目
+- `node --test tools/verify.mjs`：全數通過（含 18 語系 `directory-names.json`）。
+- 核心演算法單元測試（重合、移印、奇偶、壽命上限 4、時間共振、紙張震波、無盡防孤兒、每日種子確定性）：全數通過。
+- 待實機確認：iOS Safari / Android Chrome 加入主畫面後的手指拖曳折紙手感與音效音量平衡。
 
-- 使用 taione 的 GoatCounter，限定正式站 /fold-clap/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 fold-clap 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## 已知限制與下一步
+- 本輪為 `v001 · Beta` 試玩版；後續可視玩家回饋調整難度曲線、加入更多每日謎題變化或連擊視覺回饋。
+- `webApps` 公開清單登記待主協調者統一收尾。

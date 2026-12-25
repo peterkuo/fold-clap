@@ -4,95 +4,709 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="fold-clap — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="description" content="FOLD CLAP — Fold the 6×6 paper grid to smash colliding ink dots in a minimalist offline puzzle.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="fold-clap">
-  <meta property="og:description" content="fold-clap — a simple offline counter for phones, tablets and desktops.">
-  <title>fold-clap</title>
+  <meta property="og:title" content="FOLD CLAP">
+  <meta property="og:description" content="Fold the 6×6 paper grid to smash colliding ink dots in a minimalist offline puzzle.">
+  <title>FOLD CLAP</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
+:root {
+  --bg: #f3efe6;
+  --surface: #fcfbf7;
+  --paper-back: #efeae0;
+  --ink: #1f2421;
+  --ink-soft: #5f665f;
+  --accent: #d64527;
+  --accent-soft: #f5b731;
+  --sage: #2f5242;
+  --line: #ded7c9;
+  --line-strong: #c8bfb0;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
 /* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root { --top-gap: 40px; }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(40px, 5svh, 58px); }
+}
+@media (max-height: 760px) {
+  :root { --top-gap: 28px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 20px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:max(7.4rem,112px); max-width:none; white-space:nowrap }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(12px, env(safe-area-inset-right))
+           max(14px, env(safe-area-inset-bottom))
+           max(12px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shell {
+  width: min(100%, 34rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.byline {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  user-select: none;
+}
+
+.ver-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--sage);
+  background: #e7e2d7;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+button, select, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+  background: #e5dfd3;
+  color: var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms ease, transform 80ms ease;
+}
+
+.icon-btn {
+  width: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+#language {
+  min-width: 96px;
+  max-width: 130px;
+  font-size: 0.9rem;
+  padding: 8px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button:active {
+  transform: scale(0.97);
+  filter: brightness(0.93);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: 2px;
+}
+
+/* HUD */
+.hud {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #e8e2d6;
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.mode-tab {
+  min-height: 40px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 0.92rem;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.mode-tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(31, 36, 33, 0.1);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 8px;
+}
+
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  line-height: 1.2;
+}
+
+.stat-value {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rank-pill {
+  flex-direction: row;
+  gap: 6px;
+}
+
+.rank-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* Live Preview Banner */
+.preview-bar {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: #ebe5d9;
+  border-radius: 10px;
+  padding: 4px 10px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.preview-bar.is-smash {
+  background: #fbe6de;
+  color: #a82c14;
+}
+
+.preview-bar.is-resonance {
+  background: #fdf0cf;
+  color: #8a5600;
+}
+
+.preview-bar.is-shockwave {
+  background: #2b2421;
+  color: #ffdd82;
+}
+
+/* Origami Board Stage */
+.stage-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.board-frame {
+  --board-size: min(calc(100vw - 72px), 392px, 50dvh);
+  display: grid;
+  grid-template-columns: 24px var(--board-size) 24px;
+  grid-template-rows: 24px var(--board-size) 24px;
+  align-items: center;
+  justify-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.creases {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.creases-top, .creases-bottom {
+  grid-column: 2;
+  width: 100%;
+  height: 24px;
+}
+
+.creases-top { grid-row: 1; }
+.creases-bottom { grid-row: 3; }
+
+.creases-left, .creases-right {
+  grid-row: 2;
+  height: 100%;
+  width: 24px;
+}
+
+.creases-left { grid-column: 1; }
+.creases-right { grid-column: 3; }
+
+.crease-btn {
+  position: absolute;
+  min-width: 22px;
+  min-height: 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+
+.crease-btn::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.crease-btn:hover::after,
+.crease-btn.active::after {
+  background: var(--accent);
+  transform: scale(1.45);
+}
+
+.canvas-box {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  width: var(--board-size);
+  height: var(--board-size);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 26px rgba(31, 36, 33, 0.11), 0 1px 3px rgba(31, 36, 33, 0.08);
+  overflow: hidden;
+  touch-action: none;
+}
+
+#boardCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#boardCanvas:active {
+  cursor: grabbing;
+}
+
+/* Result Overlay */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(243, 239, 230, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 5;
+  animation: fadeIn 180ms ease;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.result-card {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(31, 36, 33, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-badge {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.result-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.result-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.totem-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#totemCanvas {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.totem-caption {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.result-metrics {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.result-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.result-actions button {
+  flex: 1;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.btn-secondary {
+  background: #e5dfd3;
+  color: var(--ink);
+}
+
+.copy-toast {
+  font-size: 0.78rem;
+  color: var(--sage);
+  min-height: 1.1em;
+}
+
+/* Bottom Action Bar */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.action-bar button {
+  flex: 1 1 120px;
+  max-width: 180px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.share-toast {
+  width: 100%;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--sage);
+  min-height: 1.2em;
+}
+
+/* Help Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 28rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: rgba(31, 36, 33, 0.38);
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h2 { margin: 0; }
+h3 { margin: 1rem 0 0.25rem; }
+p { margin-top: 0.25rem; }
+
+.rules-box {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-block: 12px;
+}
+
+.rules-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.96rem;
+}
+
+.rules-box ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.rules-box li {
+  margin-bottom: 4px;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+
+dialog footer a, summary {
+  color: var(--sage);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: #e5dfd3; overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+/* Release chooser inside Help */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--line); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">fold-clap</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong class="title" dir="ltr">FOLD CLAP</strong>
+        <span class="byline" dir="ltr">by TaiOne</span>
+        <small id="version" class="ver-badge" dir="ltr"></small>
+      </div>
+      <div class="top-controls">
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Sound" aria-pressed="false">🔊</button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <section class="hud" aria-label="Game controls and score">
+      <div class="mode-tabs" role="tablist">
+        <button id="modeEndless" type="button" role="tab" aria-selected="true" class="mode-tab active" data-ui="modeEndless">Endless</button>
+        <button id="modeDaily" type="button" role="tab" aria-selected="false" class="mode-tab" data-ui="modeDaily">Daily Fold</button>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat-pill">
+          <span class="stat-label" id="statPrimaryLabel" data-ui="score">Score</span>
+          <strong class="stat-value" id="statPrimaryVal" dir="ltr">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label" id="statSecondaryLabel" data-ui="best">Best</span>
+          <strong class="stat-value" id="statSecondaryVal" dir="ltr">0</strong>
+        </div>
+        <div class="stat-pill rank-pill">
+          <span class="stat-label" id="statRankEmoji" aria-hidden="true">✈️</span>
+          <strong class="stat-value rank-name" id="statRankName">Paper Plane</strong>
+        </div>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div class="preview-bar" id="previewBar" role="status" aria-live="polite">
+      <span id="previewText" data-ui="hintIdle">Drag paper or tap a crease to fold &amp; smash</span>
+    </div>
+
+    <section class="stage-wrap" aria-label="Origami board">
+      <div class="board-frame" id="boardFrame">
+        <div class="creases creases-top" id="creasesTop" aria-label="Top fold lines"></div>
+        <div class="creases creases-left" id="creasesLeft" aria-label="Left fold lines"></div>
+        <div class="canvas-box" id="canvasBox">
+          <canvas id="boardCanvas" width="720" height="720"></canvas>
+          <div class="overlay" id="resultOverlay" hidden>
+            <div class="result-card">
+              <div class="result-badge" id="resultRankBadge">✈️</div>
+              <h2 class="result-title" id="resultTitle">Game Over</h2>
+              <p class="result-sub" id="resultSub"></p>
+              <div class="totem-wrap">
+                <canvas id="totemCanvas" width="168" height="168" aria-label="Best symmetry totem"></canvas>
+                <span class="totem-caption" id="totemCaption"></span>
+              </div>
+              <div class="result-metrics" id="resultMetrics"></div>
+              <div class="result-actions">
+                <button id="overlayRestart" type="button" class="btn-primary" data-ui="playAgain">Play Again</button>
+                <button id="overlayShare" type="button" class="btn-secondary" data-ui="copyReport">Copy Report</button>
+              </div>
+              <span class="copy-toast" id="overlayToast" role="status"></span>
+            </div>
+          </div>
+        </div>
+        <div class="creases creases-right" id="creasesRight" aria-label="Right fold lines"></div>
+        <div class="creases creases-bottom" id="creasesBottom" aria-label="Bottom fold lines"></div>
+      </div>
+    </section>
+
+    <footer class="action-bar">
+      <button id="restartBtn" type="button" class="btn-secondary" data-ui="restart">Restart</button>
+      <button id="shareBtn" type="button" class="btn-secondary" data-ui="share">Share</button>
+      <span id="shareToast" class="share-toast" role="status" aria-live="polite"></span>
+    </footer>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="rules-box" id="rulesBox">
+      <h3 data-ui="rulesTitle">How to Play</h3>
+      <ul>
+        <li data-ui="rule1">Drag anywhere on the 6×6 paper (or tap a crease marker) to fold.</li>
+        <li data-ui="rule2">Colliding ink dots smash and clear together, regardless of life.</li>
+        <li data-ui="rule3">Lone dots on the folded flap stamp across to the mirror cell.</li>
+        <li data-ui="rule4">Dots start at life 4. Normally all dots lose 1 life per fold; 0 = Game Over.</li>
+        <li data-ui="rule5">Smash 2+ pairs in one fold for Time Resonance: no countdown &amp; all dots +1 life (max 4).</li>
+        <li data-ui="rule6">Smash 3+ pairs for Paper Shockwave: shatters 1 lowest-life orphan dot too!</li>
+      </ul>
+    </div>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -689,49 +1303,1805 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'fold-clap.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+(function (root) {
+  const SIZE = 6;
+  const MAX_LIFE = 4;
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+  // Mulberry32 deterministic PRNG
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function getTodayKey(date) {
+    const d = date instanceof Date ? date : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function createEmptyGrid() {
+    return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+  }
+
+  function cloneGrid(grid) {
+    return grid.map(row => row.slice());
+  }
+
+  function countDots(grid) {
+    let n = 0;
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (grid[r][c] > 0) n++;
+      }
+    }
+    return n;
+  }
+
+  function listEmptyCells(grid) {
+    const out = [];
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (grid[r][c] === 0) out.push([r, c]);
+      }
+    }
+    return out;
+  }
+
+  function isValidFold(axis, line, dir) {
+    if (axis === 'h') {
+      if (dir === 'down') return line >= 1 && line <= 3;
+      if (dir === 'up') return line >= 3 && line <= 5;
+    } else if (axis === 'v') {
+      if (dir === 'right') return line >= 1 && line <= 3;
+      if (dir === 'left') return line >= 3 && line <= 5;
+    }
+    return false;
+  }
+
+  function isOnFlap(r, c, axis, line, dir) {
+    if (axis === 'h') {
+      return dir === 'down' ? r < line : r >= line;
+    }
+    return dir === 'right' ? c < line : c >= line;
+  }
+
+  function mirrorCell(r, c, axis, line) {
+    if (axis === 'h') {
+      return [2 * line - 1 - r, c];
+    }
+    return [r, 2 * line - 1 - c];
+  }
+
+  /**
+   * Preview a fold without mutating the input grid.
+   * Returns exact collisions (smashes), transfers (stamps), and flap dot count.
+   */
+  function previewFold(grid, axis, line, dir) {
+    if (!isValidFold(axis, line, dir)) {
+      return {
+        valid: false,
+        axis,
+        line,
+        dir,
+        flapDotCount: 0,
+        smashes: [],
+        transfers: [],
+        nextGrid: cloneGrid(grid)
+      };
+    }
+
+    const nextGrid = cloneGrid(grid);
+    const smashes = [];
+    const transfers = [];
+    let flapDotCount = 0;
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const life = grid[r][c];
+        if (life <= 0) continue;
+        if (!isOnFlap(r, c, axis, line, dir)) continue;
+
+        flapDotCount++;
+        const [mr, mc] = mirrorCell(r, c, axis, line);
+        nextGrid[r][c] = 0;
+
+        if (grid[mr][mc] > 0) {
+          // Collision: both dots shatter regardless of life
+          nextGrid[mr][mc] = 0;
+          smashes.push({
+            from: [r, c],
+            to: [mr, mc],
+            fromLife: life,
+            toLife: grid[mr][mc]
+          });
+        } else {
+          // Lone dot transfers/stamps onto mirror cell (no duplication)
+          nextGrid[mr][mc] = life;
+          transfers.push({
+            from: [r, c],
+            to: [mr, mc],
+            life
+          });
+        }
+      }
+    }
+
+    return {
+      valid: flapDotCount > 0,
+      axis,
+      line,
+      dir,
+      flapDotCount,
+      smashes,
+      transfers,
+      nextGrid
+    };
+  }
+
+  function spawnDots(grid, count, rng) {
+    const spawned = [];
+    for (let i = 0; i < count; i++) {
+      const empties = listEmptyCells(grid);
+      if (empties.length === 0) break;
+      const idx = Math.floor(rng() * empties.length);
+      const [r, c] = empties[idx];
+      grid[r][c] = MAX_LIFE;
+      spawned.push([r, c]);
+    }
+    return spawned;
+  }
+
+  function findLowestLifeDot(grid) {
+    let best = null;
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const life = grid[r][c];
+        if (life <= 0) continue;
+        if (!best || life < best.life) {
+          best = { r, c, life };
+        }
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Apply a fold turn with all rules:
+   * - Collision smash (both cleared)
+   * - Lone transfer (moved, no copy)
+   * - 0 or 1 pair smashed: surviving dots -1 life; any reaching 0 -> Game Over
+   * - >=2 pairs smashed (Time Resonance): NO countdown; surviving dots +1 life (hard cap 4)
+   * - >=3 pairs smashed (Paper Shockwave): additionally shatter 1 lowest-life surviving dot
+   * - Endless mode: spawn 1 new dot (life 4), or top up to 2 dots if <= 1 remain
+   * - Daily mode: fixed board, no new spawns; if 1 lone dot remains after smash/shockwave,
+   *   Final Echo clears it so parity can never deadlock.
+   */
+  function applyFold(state, axis, line, dir, rng) {
+    const rand = rng || Math.random;
+    const prev = previewFold(state.grid, axis, line, dir);
+    if (!prev.valid) {
+      return { moved: false, state, preview: prev };
+    }
+
+    const grid = prev.nextGrid;
+    const pairCount = prev.smashes.length;
+    const resonance = pairCount >= 2;
+    let shockwaveTarget = null;
+    let finalEchoTarget = null;
+    let exploded = [];
+    let spawned = [];
+    let scoreDelta = 0;
+
+    if (pairCount === 1) {
+      scoreDelta = 100;
+    } else if (pairCount >= 2) {
+      // Quadratic score multiplier for multi-pair resonance
+      scoreDelta = pairCount * pairCount * 100;
+    }
+
+    // 1. Shockwave for >= 3 pairs smashed
+    if (pairCount >= 3) {
+      const target = findLowestLifeDot(grid);
+      if (target) {
+        grid[target.r][target.c] = 0;
+        shockwaveTarget = [target.r, target.c];
+        scoreDelta += 150;
+      }
+    }
+
+    // 2. Daily mode parity guard: if a lone dot remains after any smash, clear it via Final Echo
+    if (state.mode === 'daily' && pairCount > 0 && countDots(grid) === 1) {
+      const lone = findLowestLifeDot(grid);
+      if (lone) {
+        grid[lone.r][lone.c] = 0;
+        finalEchoTarget = [lone.r, lone.c];
+      }
+    }
+
+    // 3. Life update: Resonance (+1, cap 4) vs Countdown (-1)
+    if (resonance) {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] > 0) {
+            grid[r][c] = Math.min(MAX_LIFE, grid[r][c] + 1);
+          }
+        }
+      }
+    } else {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] > 0) {
+            grid[r][c] -= 1;
+            if (grid[r][c] <= 0) {
+              grid[r][c] = 0;
+              exploded.push([r, c]);
+            }
+          }
+        }
+      }
+    }
+
+    const gameOver = exploded.length > 0;
+    let cleared = false;
+
+    // 4. Spawning / Victory check
+    if (!gameOver) {
+      const remaining = countDots(grid);
+      if (state.mode === 'daily') {
+        if (remaining === 0) {
+          cleared = true;
+        }
+      } else {
+        // Endless mode: spawn 1 dot, or top up to 2 if <= 1 remain
+        const toSpawn = remaining <= 1 ? Math.max(1, 2 - remaining) : 1;
+        spawned = spawnDots(grid, toSpawn, rand);
+      }
+    }
+
+    const nextFolds = state.folds + 1;
+    const nextScore = state.score + scoreDelta;
+    const nextBestSmash = Math.max(state.bestSmash, pairCount);
+    const nextBestPattern =
+      pairCount > state.bestSmash
+        ? { axis, line, dir, smashes: prev.smashes.map(s => ({ from: s.from, to: s.to })) }
+        : state.bestPattern;
+
+    const historyEntry = {
+      axis,
+      line,
+      dir,
+      pairs: pairCount,
+      resonance,
+      shockwave: Boolean(shockwaveTarget)
+    };
+
+    const nextState = {
+      ...state,
+      grid,
+      folds: nextFolds,
+      score: nextScore,
+      totalSmashed: state.totalSmashed + pairCount * 2 + (shockwaveTarget ? 1 : 0) + (finalEchoTarget ? 1 : 0),
+      bestSmash: nextBestSmash,
+      bestPattern: nextBestPattern,
+      history: state.history.concat(historyEntry),
+      status: gameOver ? 'over' : cleared ? 'won' : 'playing'
+    };
+
+    return {
+      moved: true,
+      state: nextState,
+      preview: prev,
+      pairCount,
+      resonance,
+      shockwaveTarget,
+      finalEchoTarget,
+      exploded,
+      spawned,
+      scoreDelta
+    };
+  }
+
+  /**
+   * Generate initial board for Endless or Daily mode.
+   * Ensures at least 1 immediate smashable pair on turn 1.
+   */
+  function createInitialState(mode, seedKey) {
+    const isDaily = mode === 'daily';
+    const dayKey = isDaily ? (seedKey || getTodayKey()) : '';
+    const seed = isDaily
+      ? hashString('fold-clap-daily-v1:' + dayKey)
+      : (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    const rng = mulberry32(seed);
+    const grid = createEmptyGrid();
+
+    // Place 1 guaranteed smashable mirror pair across a random valid fold first
+    const axes = ['h', 'v'];
+    const axis = axes[Math.floor(rng() * 2)];
+    const line = 1 + Math.floor(rng() * 3); // 1, 2, or 3
+    if (axis === 'h') {
+      const r1 = Math.floor(rng() * line);
+      const r2 = 2 * line - 1 - r1;
+      const c = Math.floor(rng() * SIZE);
+      grid[r1][c] = MAX_LIFE;
+      grid[r2][c] = MAX_LIFE;
+    } else {
+      const c1 = Math.floor(rng() * line);
+      const c2 = 2 * line - 1 - c1;
+      const r = Math.floor(rng() * SIZE);
+      grid[r][c1] = MAX_LIFE;
+      grid[r][c2] = MAX_LIFE;
+    }
+
+    const targetDots = isDaily ? 10 : 6;
+    spawnDots(grid, targetDots - 2, rng);
+
+    return {
+      mode: isDaily ? 'daily' : 'endless',
+      dayKey,
+      seed,
+      grid,
+      initialDots: targetDots,
+      folds: 0,
+      score: 0,
+      totalSmashed: 0,
+      bestSmash: 0,
+      bestPattern: null,
+      history: [],
+      status: 'playing'
+    };
+  }
+
+  const RANKS = [
+    { id: 'plane', emoji: '✈️', minSmash: 0, minScore: 0 },
+    { id: 'crane', emoji: '🦢', minSmash: 2, minScore: 600 },
+    { id: 'lotus', emoji: '🪷', minSmash: 3, minScore: 1800 },
+    { id: 'phoenix', emoji: '🔥', minSmash: 4, minScore: 4500 },
+    { id: 'crown', emoji: '👑', minSmash: 5, minScore: 9000 }
+  ];
+
+  function getRank(bestSmash, score) {
+    let current = RANKS[0];
+    for (const r of RANKS) {
+      if (bestSmash >= r.minSmash || score >= r.minScore) {
+        current = r;
+      }
+    }
+    return current;
+  }
+
+  function buildShareReport(state, lang, rankName) {
+    const rank = getRank(state.bestSmash, state.score);
+    const isZh = lang === 'zh-TW' || lang === 'zh-CN';
+    const creaseStrip = state.history
+      .slice(0, 24)
+      .map(h => {
+        if (h.shockwave) return '🌊';
+        if (h.resonance) return '🔥';
+        if (h.pairs === 1) return '💥';
+        return h.axis === 'h' ? '➖' : '➗';
+      })
+      .join('');
+
+    const url = 'https://peterkuo.github.io/fold-clap/';
+    if (state.mode === 'daily') {
+      const cleared = state.status === 'won';
+      if (isZh) {
+        const headline = cleared
+          ? `📄 FOLD 摺紙 · 每日一紙 ${state.dayKey}`
+          : `📄 FOLD 摺紙 · 每日一紙 ${state.dayKey}（未清盤）`;
+        const stats = cleared
+          ? `✂️ ${state.folds} 摺清盤 · 最高單摺 ${state.bestSmash} 對 · ${rank.emoji} ${rankName}`
+          : `✂️ ${state.folds} 摺 · 剩 ${countDots(state.grid)} 顆 · 最高單摺 ${state.bestSmash} 對`;
+        return `${headline}\n${stats}\n${creaseStrip || '📄'}\n${url}`;
+      }
+      const headline = cleared
+        ? `📄 FOLD CLAP · Daily ${state.dayKey}`
+        : `📄 FOLD CLAP · Daily ${state.dayKey} (Incomplete)`;
+      const stats = cleared
+        ? `✂️ Cleared in ${state.folds} folds · Best ${state.bestSmash}× smash · ${rank.emoji} ${rankName}`
+        : `✂️ ${state.folds} folds · ${countDots(state.grid)} left · Best ${state.bestSmash}× smash`;
+      return `${headline}\n${stats}\n${creaseStrip || '📄'}\n${url}`;
+    }
+
+    if (isZh) {
+      return `📄 FOLD 摺紙 · 無盡模式\n🏆 ${state.score} 分 · ${state.folds} 摺 · 最高單摺 ${state.bestSmash} 對 · ${rank.emoji} ${rankName}\n${creaseStrip || '📄'}\n${url}`;
+    }
+    return `📄 FOLD CLAP · Endless\n🏆 ${state.score} pts · ${state.folds} folds · Best ${state.bestSmash}× smash · ${rank.emoji} ${rankName}\n${creaseStrip || '📄'}\n${url}`;
+  }
+
+  const api = {
+    SIZE,
+    MAX_LIFE,
+    RANKS,
+    mulberry32,
+    hashString,
+    getTodayKey,
+    createEmptyGrid,
+    cloneGrid,
+    countDots,
+    isValidFold,
+    isOnFlap,
+    mirrorCell,
+    previewFold,
+    applyFold,
+    createInitialState,
+    getRank,
+    buildShareReport
+  };
+
+  root.FoldEngine = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const Engine = globalThis.FoldEngine;
+  const el = id => document.getElementById(id);
+
+  const LANG_KEY = 'fold-clap.language';
+  const SAVE_KEY = 'fold-clap.stats.v1';
+
+  const UI_TEXT = {
+    en: {
+      modeEndless: 'Endless',
+      modeDaily: 'Daily Fold',
+      score: 'Score',
+      best: 'Best',
+      folds: 'Folds',
+      left: 'Dots Left',
+      restart: 'Restart',
+      playAgain: 'Play Again',
+      share: 'Share',
+      copyReport: 'Copy Report',
+      copied: 'Crease report copied!',
+      copyFailed: 'Copy unavailable here.',
+      hintIdle: 'Drag paper or tap a crease to fold & smash',
+      hintDailyIdle: 'Daily Fold — clear all dots in the fewest folds',
+      previewEmpty: 'No dots on this flap — release to cancel',
+      previewTransfer: n => `Stamp ${n} dot${n > 1 ? 's' : ''} across · All dots −1 life`,
+      previewSmash1: 'CLAP! Smash 1 pair · +100 pts · Surviving −1 life',
+      previewResonance: n => `⚡ TIME RESONANCE! Smash ${n} pairs · All dots +1 life (max 4)`,
+      previewShockwave: n => `🌊 PAPER SHOCKWAVE! Smash ${n} pairs + shatter 1 critical dot!`,
+      overTitle: 'Paper Burst',
+      overSub: 'An ink dot ran out of life.',
+      wonTitle: 'Origami Cleared!',
+      wonSub: (folds, day) => `Daily ${day} cleared in ${folds} folds!`,
+      totemBest: n => n > 0 ? `Best fold · ${n}× symmetry` : 'First fold awaits',
+      metricsEndless: (score, best, folds, smash) => `Score ${score} (Best ${best}) · ${folds} folds · Max ${smash}×`,
+      metricsDaily: (folds, best, smash) => `${folds} folds${best ? ` (Best ${best})` : ''} · Max ${smash}× smash`,
+      soundOn: 'Sound on',
+      soundOff: 'Sound muted',
+      ranks: {
+        plane: 'Paper Plane',
+        crane: 'Paper Crane',
+        lotus: 'Origami Lotus',
+        phoenix: 'Phoenix',
+        crown: 'Crown'
+      },
+      rulesTitle: 'How to Play',
+      rule1: 'Drag anywhere on the 6×6 paper (or tap a crease marker) to fold.',
+      rule2: 'Colliding ink dots smash and clear together, regardless of life.',
+      rule3: 'Lone dots on the folded flap stamp across to the mirror cell.',
+      rule4: 'Dots start at life 4. Normally all dots lose 1 life per fold; 0 = Game Over.',
+      rule5: 'Smash 2+ pairs in one fold for Time Resonance: no countdown & all dots +1 life (max 4).',
+      rule6: 'Smash 3+ pairs for Paper Shockwave: shatters 1 lowest-life orphan dot too!'
+    },
+    'zh-TW': {
+      modeEndless: '無盡模式',
+      modeDaily: '每日一紙',
+      score: '分數',
+      best: '最高分',
+      folds: '摺數',
+      left: '剩餘墨點',
+      restart: '重開',
+      playAgain: '再摺一局',
+      share: '分享戰報',
+      copyReport: '複製摺痕戰報',
+      copied: '已複製 Emoji 摺痕戰報！',
+      copyFailed: '此環境無法自動複製。',
+      hintIdle: '單指拖曳紙面或點摺線，對摺拍碎墨點',
+      hintDailyIdle: '每日一紙 — 用最少摺數清空全盤',
+      previewEmpty: '這側沒有墨點 — 鬆手取消',
+      previewTransfer: n => `移印搬家 ${n} 顆 · 回合結束全場 −1`,
+      previewSmash1: '啪！拍碎 1 對 · +100 分 · 存活點 −1',
+      previewResonance: n => `⚡ 時間共振！拍碎 ${n} 對 · 不倒數且全場 +1（上限 4）`,
+      previewShockwave: n => `🌊 紙張震波！拍碎 ${n} 對＋額外震碎最危急孤兒點！`,
+      overTitle: '墨點爆裂',
+      overSub: '有墨點壽命歸零了。',
+      wonTitle: '全盤清場！',
+      wonSub: (folds, day) => `每日一紙 ${day} · ${folds} 摺完美清空！`,
+      totemBest: n => n > 0 ? `最高單摺圖騰 · ${n} 對重合` : '尚無拍碎紀錄',
+      metricsEndless: (score, best, folds, smash) => `分數 ${score}（最高 ${best}）· ${folds} 摺 · 單摺最高 ${smash} 對`,
+      metricsDaily: (folds, best, smash) => `共 ${folds} 摺${best ? `（今日最佳 ${best} 摺）` : ''} · 單摺最高 ${smash} 對`,
+      soundOn: '音效開啟',
+      soundOff: '音效靜音',
+      ranks: {
+        plane: '紙飛機',
+        crane: '千紙鶴',
+        lotus: '蓮花',
+        phoenix: '鳳凰',
+        crown: '皇冠'
+      },
+      rulesTitle: '規則與操作',
+      rule1: '單指在 6×6 紙面任一處拖曳（或點擊邊緣摺線點）即可對摺。',
+      rule2: '兩個墨點重合不論壽命直接雙雙拍碎清場。',
+      rule3: '折疊面上的落單墨點會直接移印搬家到鏡像對面（不複製）。',
+      rule4: '新點壽命一律為 4。拍碎 0～1 對時，回合結束全場 −1，歸 0 爆裂結束。',
+      rule5: '單摺拍碎 ≥2 對觸發「時間共振」：本回合不倒數，存活點全體 +1（上限 4）！',
+      rule6: '單摺拍碎 ≥3 對觸發「紙張震波」：額外自動震碎場上壽命最低的 1 顆危急點！'
+    }
+  };
+
+  // --- Language & Shell Initialization ---
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  el('version').textContent = RELEASE + ' · Beta';
+
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function ui() {
+    const code = currentLang();
+    if (code === 'zh-TW' || code === 'zh-CN') return UI_TEXT['zh-TW'];
+    return UI_TEXT.en;
+  }
+
+  // --- Persistence ---
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          bestScore: Number(parsed.bestScore) || 0,
+          bestSmash: Number(parsed.bestSmash) || 0,
+          dailyBest: parsed.dailyBest && typeof parsed.dailyBest === 'object' ? parsed.dailyBest : {},
+          muted: Boolean(parsed.muted)
+        };
+      }
+    } catch {}
+    return { bestScore: 0, bestSmash: 0, dailyBest: {}, muted: false };
+  }
+
+  function saveStats() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(stats));
+    } catch {}
+  }
+
+  const stats = loadStats();
+
+  // --- WebAudio Procedural Sound Engine ---
+  let audioCtx = null;
+  function ensureAudio() {
+    if (stats.muted) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playRustle() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.04);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+    }
+    const noiseNode = ctx.createBufferSource();
+    noiseNode.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800;
+    filter.Q.value = 1.6;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    noiseNode.connect(filter).connect(gain).connect(ctx.destination);
+    noiseNode.start(now);
+  }
+
+  function playClap(pairCount, resonance, shockwave) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Crisp paper slap transient
+    const len = Math.floor(ctx.sampleRate * 0.075);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, 2.4);
+      ch[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.value = pairCount > 0 ? 1450 : 950;
+    hp.Q.value = 0.9;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(pairCount > 0 ? 0.24 : 0.12, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    noise.connect(hp).connect(ng).connect(ctx.destination);
+    noise.start(now);
+
+    // Body thump
+    const thump = ctx.createOscillator();
+    thump.type = 'triangle';
+    thump.frequency.setValueAtTime(190, now);
+    thump.frequency.exponentialRampToValueAtTime(68, now + 0.07);
+    const tg = ctx.createGain();
+    tg.gain.setValueAtTime(0.18, now);
+    tg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    thump.connect(tg).connect(ctx.destination);
+    thump.start(now);
+    thump.stop(now + 0.08);
+
+    // Pentatonic chimes for smashed pairs
+    const penta = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    for (let i = 0; i < Math.min(pairCount, 6); i++) {
+      const t = now + 0.03 + i * 0.055;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(penta[i], t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.14, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    }
+
+    // Resonance warm shimmer
+    if (resonance) {
+      const freqs = [392.0, 523.25, 659.25];
+      freqs.forEach(f => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + 0.06);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now + 0.06);
+        g.gain.linearRampToValueAtTime(0.055, now + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now + 0.06);
+        osc.stop(now + 0.5);
+      });
+    }
+
+    // Shockwave deep sub-bass
+    if (shockwave) {
+      const sub = ctx.createOscillator();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(98, now + 0.04);
+      sub.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.28, now + 0.04);
+      sg.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+      sub.connect(sg).connect(ctx.destination);
+      sub.start(now + 0.04);
+      sub.stop(now + 0.46);
+    }
+  }
+
+  function playEndSound(won) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = won ? [523.25, 659.25, 783.99, 1046.5] : [261.63, 220.0, 174.61];
+    notes.forEach((f, i) => {
+      const t = now + i * 0.09;
+      const osc = ctx.createOscillator();
+      osc.type = won ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.11, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    });
+  }
+
+  // --- Game State & Animation ---
+  let state = Engine.createInitialState('endless');
+  let drag = null; // { pointerId, startX, startY, curX, curY, axis, line, dir, progress, preview }
+  let hoverCrease = null; // { axis, line, dir, preview }
+  let anim = null; // { phase: 'shut'|'open', startMs, prevGrid, fold, result }
+  let particles = [];
+  let rings = [];
+  let shockBeams = [];
+  let rafId = 0;
+
+  // Expose safe update guard for site.js
+  window.canApplyFoldUpdate = () => state.folds === 0 || state.status !== 'playing';
+
+  // --- Offscreen Washi Paper Texture ---
+  const paperPatternCanvas = document.createElement('canvas');
+  paperPatternCanvas.width = 160;
+  paperPatternCanvas.height = 160;
+  (() => {
+    const pctx = paperPatternCanvas.getContext('2d');
+    pctx.fillStyle = '#fcfbf7';
+    pctx.fillRect(0, 0, 160, 160);
+    const rng = Engine.mulberry32(42071);
+    for (let i = 0; i < 420; i++) {
+      const x = rng() * 160;
+      const y = rng() * 160;
+      const len = 3 + rng() * 9;
+      const ang = rng() * Math.PI;
+      pctx.strokeStyle = rng() > 0.5 ? 'rgba(180,170,152,0.11)' : 'rgba(255,255,255,0.45)';
+      pctx.lineWidth = 0.7;
+      pctx.beginPath();
+      pctx.moveTo(x, y);
+      pctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      pctx.stroke();
+    }
+  })();
+
+  // --- Canvas & Crease Handle Setup ---
+  const canvas = el('boardCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasBox = el('canvasBox');
+  let boardPx = 360;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    const rect = canvasBox.getBoundingClientRect();
+    boardPx = Math.max(200, Math.round(rect.width));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(boardPx * dpr);
+    canvas.height = Math.round(boardPx * dpr);
+    requestRender();
+  }
+
+  function buildCreaseHandles() {
+    const top = el('creasesTop');
+    const bottom = el('creasesBottom');
+    const left = el('creasesLeft');
+    const right = el('creasesRight');
+    top.innerHTML = '';
+    bottom.innerHTML = '';
+    left.innerHTML = '';
+    right.innerHTML = '';
+
+    // Top edge: lines 1, 2, 3 (vertical folds: wait — top/bottom markers are VERTICAL creases?
+    // Let's make markers intuitively match the crease lines!
+    // Vertical creases (col 1..5) meet the TOP and BOTTOM edges:
+    //   Top edge markers 1..3 fold LEFT->RIGHT (or clicking marker c=1,2 folds left->right, c=4,5 folds right->left, c=3 top folds left->right, c=3 bottom folds right->left!)
+    // Horizontal creases (row 1..5) meet the LEFT and RIGHT edges:
+    //   Left edge markers 1..5: r=1,2 fold top->down, r=4,5 fold bottom->up, r=3 left folds top->down, r=3 right folds bottom->up!
+    for (let k = 1; k <= 5; k++) {
+      const pct = (k / Engine.SIZE) * 100;
+
+      // Vertical crease handles on Top & Bottom
+      const vDirTop = k <= 3 ? 'right' : 'left';
+      const vDirBot = k >= 3 ? 'left' : 'right';
+
+      const btnTop = document.createElement('button');
+      btnTop.type = 'button';
+      btnTop.className = 'crease-btn';
+      btnTop.style.left = pct + '%';
+      btnTop.style.top = '50%';
+      btnTop.setAttribute('aria-label', `Vertical fold ${k}`);
+      attachCreaseEvents(btnTop, 'v', k, vDirTop);
+      top.appendChild(btnTop);
+
+      const btnBot = document.createElement('button');
+      btnBot.type = 'button';
+      btnBot.className = 'crease-btn';
+      btnBot.style.left = pct + '%';
+      btnBot.style.top = '50%';
+      btnBot.setAttribute('aria-label', `Vertical fold ${k}`);
+      attachCreaseEvents(btnBot, 'v', k, vDirBot);
+      bottom.appendChild(btnBot);
+
+      // Horizontal crease handles on Left & Right
+      const hDirLeft = k <= 3 ? 'down' : 'up';
+      const hDirRight = k >= 3 ? 'up' : 'down';
+
+      const btnLeft = document.createElement('button');
+      btnLeft.type = 'button';
+      btnLeft.className = 'crease-btn';
+      btnLeft.style.top = pct + '%';
+      btnLeft.style.left = '50%';
+      btnLeft.setAttribute('aria-label', `Horizontal fold ${k}`);
+      attachCreaseEvents(btnLeft, 'h', k, hDirLeft);
+      left.appendChild(btnLeft);
+
+      const btnRight = document.createElement('button');
+      btnRight.type = 'button';
+      btnRight.className = 'crease-btn';
+      btnRight.style.top = pct + '%';
+      btnRight.style.left = '50%';
+      btnRight.setAttribute('aria-label', `Horizontal fold ${k}`);
+      attachCreaseEvents(btnRight, 'h', k, hDirRight);
+      right.appendChild(btnRight);
+    }
+  }
+
+  function attachCreaseEvents(btn, axis, line, dir) {
+    btn.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch' || anim || state.status !== 'playing') return;
+      const preview = Engine.previewFold(state.grid, axis, line, dir);
+      hoverCrease = { axis, line, dir, preview };
+      updatePreviewBanner(preview);
+      requestRender();
+    });
+    btn.addEventListener('pointerleave', () => {
+      if (hoverCrease && hoverCrease.axis === axis && hoverCrease.line === line && hoverCrease.dir === dir) {
+        hoverCrease = null;
+        updatePreviewBanner(null);
+        requestRender();
+      }
+    });
+    btn.addEventListener('click', () => {
+      if (anim || state.status !== 'playing') return;
+      hoverCrease = null;
+      executeFold(axis, line, dir);
+    });
+  }
+
+  // --- Whole-Board Single-Finger Dragging ---
+  function getLocalCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  function computeFoldFromDrag(startX, startY, curX, curY) {
+    const dx = curX - startX;
+    const dy = curY - startY;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 16) return null;
+
+    const cell = boardPx / Engine.SIZE;
+    let axis, dir, line;
+
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      axis = 'v';
+      dir = dx > 0 ? 'right' : 'left';
+      const c0 = Math.max(0, Math.min(Engine.SIZE - 1, Math.floor(startX / cell)));
+      const c1 = Math.max(0, Math.min(Engine.SIZE - 1, Math.floor(curX / cell)));
+      const rawLine = Math.round((c0 + c1 + 1) / 2);
+      if (dir === 'right') {
+        line = Math.max(1, Math.min(3, rawLine));
+      } else {
+        line = Math.max(3, Math.min(5, rawLine));
+      }
+    } else {
+      axis = 'h';
+      dir = dy > 0 ? 'down' : 'up';
+      const r0 = Math.max(0, Math.min(Engine.SIZE - 1, Math.floor(startY / cell)));
+      const r1 = Math.max(0, Math.min(Engine.SIZE - 1, Math.floor(curY / cell)));
+      const rawLine = Math.round((r0 + r1 + 1) / 2);
+      if (dir === 'down') {
+        line = Math.max(1, Math.min(3, rawLine));
+      } else {
+        line = Math.max(3, Math.min(5, rawLine));
+      }
+    }
+
+    const progress = Math.max(0.18, Math.min(0.92, dist / (cell * 2.2)));
+    return { axis, line, dir, progress };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (anim || state.status !== 'playing') return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    hoverCrease = null;
+    const pt = getLocalCoords(e);
+    canvas.setPointerCapture(e.pointerId);
+    drag = {
+      pointerId: e.pointerId,
+      startX: pt.x,
+      startY: pt.y,
+      curX: pt.x,
+      curY: pt.y,
+      axis: null,
+      line: null,
+      dir: null,
+      progress: 0,
+      preview: null
+    };
+    ensureAudio();
+    requestRender();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const pt = getLocalCoords(e);
+    drag.curX = pt.x;
+    drag.curY = pt.y;
+    const computed = computeFoldFromDrag(drag.startX, drag.startY, pt.x, pt.y);
+    if (!computed) {
+      drag.axis = null;
+      drag.preview = null;
+      updatePreviewBanner(null);
+      requestRender();
+      return;
+    }
+    const changed = drag.axis !== computed.axis || drag.line !== computed.line || drag.dir !== computed.dir;
+    drag.axis = computed.axis;
+    drag.line = computed.line;
+    drag.dir = computed.dir;
+    drag.progress = computed.progress;
+    if (changed) {
+      drag.preview = Engine.previewFold(state.grid, drag.axis, drag.line, drag.dir);
+      playRustle();
+      updatePreviewBanner(drag.preview);
+    }
+    requestRender();
+  });
+
+  function finishDrag(e, cancelled) {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const activeDrag = drag;
+    drag = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch {}
+
+    if (!cancelled && activeDrag.axis && activeDrag.preview && activeDrag.preview.valid) {
+      executeFold(activeDrag.axis, activeDrag.line, activeDrag.dir, activeDrag.progress);
+    } else {
+      updatePreviewBanner(null);
+      requestRender();
+    }
+  }
+
+  canvas.addEventListener('pointerup', e => finishDrag(e, false));
+  canvas.addEventListener('pointercancel', e => finishDrag(e, true));
+
+  // --- Execute Fold + Impact Animation ---
+  function executeFold(axis, line, dir, startProgress = 0.25) {
+    const prevGrid = Engine.cloneGrid(state.grid);
+    const res = Engine.applyFold(state, axis, line, dir);
+    if (!res.moved) {
+      updatePreviewBanner(res.preview);
+      return;
+    }
+
+    anim = {
+      phase: 'shut',
+      startMs: performance.now(),
+      startProgress,
+      prevGrid,
+      fold: { axis, line, dir },
+      result: res
+    };
+    requestRender();
+  }
+
+  function spawnImpactEffects(res) {
+    const cell = boardPx / Engine.SIZE;
+    const now = performance.now();
+
+    for (const s of res.preview.smashes) {
+      const cx = (s.to[1] + 0.5) * cell;
+      const cy = (s.to[0] + 0.5) * cell;
+      rings.push({
+        x: cx, y: cy,
+        startMs: now,
+        duration: 420,
+        maxR: cell * (res.resonance ? 1.15 : 0.85),
+        color: res.resonance ? '#f5b731' : '#d64527'
+      });
+      const count = res.resonance ? 14 : 9;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 1.6 + Math.random() * 2.8;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          r: 2.2 + Math.random() * 2.4,
+          color: i % 2 === 0 ? '#1f2421' : (res.resonance ? '#f5b731' : '#d64527'),
+          life: 1
+        });
+      }
+    }
+
+    if (res.shockwaveTarget) {
+      const [tr, tc] = res.shockwaveTarget;
+      const tx = (tc + 0.5) * cell;
+      const ty = (tr + 0.5) * cell;
+      shockBeams.push({ x: tx, y: ty, startMs: now, duration: 540 });
+      rings.push({
+        x: tx, y: ty,
+        startMs: now,
+        duration: 540,
+        maxR: cell * 1.4,
+        color: '#2b2421'
+      });
+    }
+
+    for (const [er, ec] of res.exploded) {
+      const ex = (ec + 0.5) * cell;
+      const ey = (er + 0.5) * cell;
+      rings.push({
+        x: ex, y: ey,
+        startMs: now,
+        duration: 520,
+        maxR: cell * 1.3,
+        color: '#d62e20'
+      });
+    }
+  }
+
+  function commitFoldState(res) {
+    state = res.state;
+
+    // Persist records
+    if (state.mode === 'endless') {
+      if (state.score > stats.bestScore) stats.bestScore = state.score;
+      if (state.bestSmash > stats.bestSmash) stats.bestSmash = state.bestSmash;
+      saveStats();
+    } else if (state.mode === 'daily' && state.status === 'won') {
+      const prevBest = stats.dailyBest[state.dayKey];
+      if (!prevBest || state.folds < prevBest) {
+        stats.dailyBest[state.dayKey] = state.folds;
+        saveStats();
+      }
+    }
+
+    updateHUD();
+    updatePreviewBanner(null);
+
+    if (state.status === 'over' || state.status === 'won') {
+      setTimeout(() => {
+        playEndSound(state.status === 'won');
+        showResultOverlay();
+      }, 240);
+    }
+  }
+
+  // --- Rendering ---
+  function lifeColor(life) {
+    if (life >= 4) return '#2f5242';
+    if (life === 3) return '#b87d28';
+    if (life === 2) return '#d65a28';
+    return '#d62e20';
+  }
+
+  function drawDot(c, cx, cy, cell, life, alpha = 1, pulse = 0, highlight = false) {
+    if (life <= 0) return;
+    c.save();
+    c.globalAlpha = alpha;
+
+    const rDot = cell * 0.255 * (1 + pulse * 0.06);
+    const rHalo = cell * 0.365 * (1 + pulse * 0.05);
+
+    if (highlight) {
+      // Golden-vermilion collision glow
+      const grad = c.createRadialGradient(cx, cy, rDot * 0.6, cx, cy, cell * 0.52);
+      grad.addColorStop(0, 'rgba(245, 183, 49, 0.72)');
+      grad.addColorStop(0.65, 'rgba(214, 69, 39, 0.36)');
+      grad.addColorStop(1, 'rgba(214, 69, 39, 0)');
+      c.fillStyle = grad;
+      c.beginPath();
+      c.arc(cx, cy, cell * 0.52, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // 4-segment life halo
+    const segColor = lifeColor(life);
+    const gap = 0.22;
+    const segSpan = (Math.PI * 2) / 4 - gap;
+    c.lineWidth = Math.max(2.5, cell * 0.065);
+    c.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const a0 = -Math.PI / 2 + i * (Math.PI / 2) + gap / 2;
+      const a1 = a0 + segSpan;
+      c.beginPath();
+      c.strokeStyle = i < life ? segColor : 'rgba(180, 172, 158, 0.28)';
+      c.arc(cx, cy, rHalo, a0, a1);
+      c.stroke();
+    }
+
+    // Sumi ink core
+    c.fillStyle = highlight ? '#a82312' : '#1f2421';
+    c.beginPath();
+    c.arc(cx, cy, rDot, 0, Math.PI * 2);
+    c.fill();
+
+    // Crisp life numeral inside dot
+    c.fillStyle = '#fcfbf7';
+    c.font = `700 ${Math.round(cell * 0.25)}px system-ui, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(String(life), cx, cy + 0.5);
+
+    c.restore();
+  }
+
+  function drawFoldFlap(c, grid, fold, progress, cell, now) {
+    const { axis, line, dir } = fold;
+    const angle = progress * Math.PI; // 0 = flat, PI/2 = vertical, PI = flat folded
+    const cosA = Math.cos(angle);
+    const sinA = Math.sin(angle);
+    const creasePos = line * cell;
+    const flapCells =
+      axis === 'h'
+        ? (dir === 'down' ? line : Engine.SIZE - line)
+        : (dir === 'right' ? line : Engine.SIZE - line);
+    const flapLen = flapCells * cell;
+    const projectedLen = flapLen * cosA; // positive before 90deg, negative after 90deg
+    const flare = sinA * Math.min(18, cell * 0.24);
+
+    // 1. Clear the lifted flap's original area on the table (show warm shadow beneath)
+    c.save();
+    c.fillStyle = '#e7e1d5';
+    if (axis === 'h') {
+      const y0 = dir === 'down' ? 0 : creasePos;
+      c.fillRect(0, y0, boardPx, flapLen);
+    } else {
+      const x0 = dir === 'right' ? 0 : creasePos;
+      c.fillRect(x0, 0, flapLen, boardPx);
+    }
+    c.restore();
+
+    // 2. Dynamic cast shadow on the stationary sheet
+    c.save();
+    const shadowAlpha = 0.22 * Math.max(0.2, sinA);
+    if (axis === 'h') {
+      const sign = dir === 'down' ? 1 : -1;
+      const shLen = Math.max(10, Math.abs(projectedLen) * 0.55 + sinA * 24);
+      const grad = c.createLinearGradient(0, creasePos, 0, creasePos + sign * shLen);
+      grad.addColorStop(0, `rgba(31, 36, 33, ${shadowAlpha})`);
+      grad.addColorStop(1, 'rgba(31, 36, 33, 0)');
+      c.fillStyle = grad;
+      c.fillRect(0, sign > 0 ? creasePos : creasePos - shLen, boardPx, shLen);
+    } else {
+      const sign = dir === 'right' ? 1 : -1;
+      const shLen = Math.max(10, Math.abs(projectedLen) * 0.55 + sinA * 24);
+      const grad = c.createLinearGradient(creasePos, 0, creasePos + sign * shLen, 0);
+      grad.addColorStop(0, `rgba(31, 36, 33, ${shadowAlpha})`);
+      grad.addColorStop(1, 'rgba(31, 36, 33, 0)');
+      c.fillStyle = grad;
+      c.fillRect(sign > 0 ? creasePos : creasePos - shLen, 0, shLen, boardPx);
+    }
+    c.restore();
+
+    // 3. Draw 2.5D translucent paper flap polygon
+    c.save();
+    const showingBack = cosA < 0;
+    c.fillStyle = showingBack ? 'rgba(239, 234, 224, 0.86)' : 'rgba(252, 251, 247, 0.92)';
+    c.strokeStyle = 'rgba(180, 170, 152, 0.75)';
+    c.lineWidth = 1.5;
+
+    c.beginPath();
+    if (axis === 'h') {
+      const edgeY = dir === 'down' ? creasePos - projectedLen : creasePos + projectedLen;
+      c.moveTo(0, creasePos);
+      c.lineTo(boardPx, creasePos);
+      c.lineTo(boardPx + flare, edgeY);
+      c.lineTo(-flare, edgeY);
+    } else {
+      const edgeX = dir === 'right' ? creasePos - projectedLen : creasePos + projectedLen;
+      c.moveTo(creasePos, 0);
+      c.lineTo(creasePos, boardPx);
+      c.lineTo(edgeX, boardPx + flare);
+      c.lineTo(edgeX, -flare);
+    }
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Subtle specular sheen along the fold
+    c.clip();
+    const sheen = c.createLinearGradient(
+      axis === 'v' ? creasePos : 0,
+      axis === 'h' ? creasePos : 0,
+      axis === 'v' ? (dir === 'right' ? creasePos - projectedLen : creasePos + projectedLen) : 0,
+      axis === 'h' ? (dir === 'down' ? creasePos - projectedLen : creasePos + projectedLen) : 0
+    );
+    sheen.addColorStop(0, 'rgba(31, 36, 33, 0.12)');
+    sheen.addColorStop(0.35, 'rgba(255, 255, 255, 0.18)');
+    sheen.addColorStop(1, 'rgba(31, 36, 33, 0.04)');
+    c.fillStyle = sheen;
+    c.fillRect(-30, -30, boardPx + 60, boardPx + 60);
+
+    // Draw dots riding on the 2.5D flap
+    const scaleAxis = Math.abs(cosA);
+    if (scaleAxis > 0.08) {
+      for (let r = 0; r < Engine.SIZE; r++) {
+        for (let cIdx = 0; cIdx < Engine.SIZE; cIdx++) {
+          const life = grid[r][cIdx];
+          if (life <= 0) continue;
+          if (!Engine.isOnFlap(r, cIdx, axis, line, dir)) continue;
+
+          const origX = (cIdx + 0.5) * cell;
+          const origY = (r + 0.5) * cell;
+          let drawX = origX;
+          let drawY = origY;
+
+          if (axis === 'h') {
+            const distFromCrease = dir === 'down' ? creasePos - origY : origY - creasePos;
+            drawY = dir === 'down'
+              ? creasePos - distFromCrease * cosA
+              : creasePos + distFromCrease * cosA;
+          } else {
+            const distFromCrease = dir === 'right' ? creasePos - origX : origX - creasePos;
+            drawX = dir === 'right'
+              ? creasePos - distFromCrease * cosA
+              : creasePos + distFromCrease * cosA;
+          }
+
+          c.save();
+          c.translate(drawX, drawY);
+          if (axis === 'h') c.scale(1, scaleAxis);
+          else c.scale(scaleAxis, 1);
+          drawDot(c, 0, 0, cell, life, showingBack ? 0.58 : 0.92, 0, false);
+          c.restore();
+        }
+      }
+    }
+    c.restore();
+
+    // 4. Active vermilion crease highlight
+    c.save();
+    c.strokeStyle = '#d64527';
+    c.lineWidth = 2.5;
+    c.setLineDash([7, 5]);
+    c.lineDashOffset = -(now * 0.02);
+    c.beginPath();
+    if (axis === 'h') {
+      c.moveTo(0, creasePos);
+      c.lineTo(boardPx, creasePos);
+    } else {
+      c.moveTo(creasePos, 0);
+      c.lineTo(creasePos, boardPx);
+    }
+    c.stroke();
+    c.restore();
+  }
+
+  function render(now) {
+    rafId = 0;
+    const cell = boardPx / Engine.SIZE;
+    let keepAnimating = false;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // 1. Washi paper background
+    const pat = ctx.createPattern(paperPatternCanvas, 'repeat');
+    ctx.fillStyle = pat || '#fcfbf7';
+    ctx.fillRect(0, 0, boardPx, boardPx);
+
+    // 2. Hairline 6x6 fold crease grid
+    ctx.strokeStyle = 'rgba(196, 187, 172, 0.7)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    for (let i = 1; i < Engine.SIZE; i++) {
+      const p = Math.round(i * cell) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(p, 0);
+      ctx.lineTo(p, boardPx);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, p);
+      ctx.lineTo(boardPx, p);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Determine active visual fold state
+    let activeFold = null;
+    let activeProgress = 0;
+    let activePreview = null;
+    let displayGrid = state.grid;
+
+    if (anim) {
+      keepAnimating = true;
+      const elapsed = now - anim.startMs;
+      if (anim.phase === 'shut') {
+        const dur = 155;
+        const t = Math.min(1, elapsed / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        activeFold = anim.fold;
+        activeProgress = anim.startProgress + (1 - anim.startProgress) * eased;
+        displayGrid = anim.prevGrid;
+        if (t >= 1) {
+          // Impact moment!
+          playClap(anim.result.pairCount, anim.result.resonance, Boolean(anim.result.shockwaveTarget));
+          spawnImpactEffects(anim.result);
+          commitFoldState(anim.result);
+          anim.phase = 'open';
+          anim.startMs = now;
+        }
+      } else {
+        const dur = 180;
+        const t = Math.min(1, elapsed / dur);
+        const eased = 1 - Math.pow(1 - t, 2);
+        activeFold = anim.fold;
+        activeProgress = 1 - eased;
+        displayGrid = state.grid;
+        if (t >= 1) {
+          anim = null;
+          activeFold = null;
+        }
+      }
+    } else if (drag && drag.axis) {
+      activeFold = { axis: drag.axis, line: drag.line, dir: drag.dir };
+      activeProgress = drag.progress;
+      activePreview = drag.preview;
+    } else if (hoverCrease) {
+      activeFold = { axis: hoverCrease.axis, line: hoverCrease.line, dir: hoverCrease.dir };
+      activeProgress = 0.68;
+      activePreview = hoverCrease.preview;
+    }
+
+    // Build lookup sets for live preview feedback
+    const smashTargets = new Set();
+    if (activePreview && activePreview.valid) {
+      for (const s of activePreview.smashes) {
+        smashTargets.add(`${s.to[0]},${s.to[1]}`);
+      }
+    }
+
+    // 3. Draw stationary dots
+    const hasUrgent = displayGrid.some(row => row.some(v => v === 1));
+    if (hasUrgent || (activePreview && activePreview.smashes.length > 0)) {
+      keepAnimating = true;
+    }
+
+    for (let r = 0; r < Engine.SIZE; r++) {
+      for (let cIdx = 0; cIdx < Engine.SIZE; cIdx++) {
+        const life = displayGrid[r][cIdx];
+        if (life <= 0) continue;
+        // During active fold shut/drag, flap dots are drawn on the 2.5D flap instead
+        if (activeFold && (!anim || anim.phase === 'shut') && Engine.isOnFlap(r, cIdx, activeFold.axis, activeFold.line, activeFold.dir)) {
+          continue;
+        }
+
+        const isSmash = smashTargets.has(`${r},${cIdx}`);
+        const jitterX = isSmash ? Math.sin(now * 0.045 + r * 3) * 1.6 : 0;
+        const jitterY = isSmash ? Math.cos(now * 0.052 + cIdx * 3) * 1.6 : 0;
+        const pulse = life === 1 ? (0.5 + 0.5 * Math.sin(now * 0.008)) : 0;
+
+        drawDot(
+          ctx,
+          (cIdx + 0.5) * cell + jitterX,
+          (r + 0.5) * cell + jitterY,
+          cell,
+          life,
+          1,
+          pulse,
+          isSmash
+        );
+      }
+    }
+
+    // 4. Draw 2.5D paper flap
+    if (activeFold) {
+      drawFoldFlap(ctx, anim && anim.phase === 'open' ? Engine.createEmptyGrid() : displayGrid, activeFold, activeProgress, cell, now);
+    }
+
+    // 5. Draw zero-mental-math preview markers ON TOP of translucent flap
+    if (activePreview && activePreview.valid) {
+      // Transfer landing rings (dashed)
+      for (const tr of activePreview.transfers) {
+        const tx = (tr.to[1] + 0.5) * cell;
+        const ty = (tr.to[0] + 0.5) * cell;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(47, 82, 66, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(tx, ty, cell * 0.31, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(47, 82, 66, 0.14)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Smash lock-on starburst reticles
+      for (const s of activePreview.smashes) {
+        const sx = (s.to[1] + 0.5) * cell;
+        const sy = (s.to[0] + 0.5) * cell;
+        const rPulse = cell * (0.42 + 0.04 * Math.sin(now * 0.015));
+        ctx.save();
+        ctx.strokeStyle = activePreview.smashes.length >= 2 ? '#f5b731' : '#d64527';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rPulse, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crisp impact crosshair ticks
+        for (let k = 0; k < 4; k++) {
+          const a = (Math.PI / 4) + k * (Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(sx + Math.cos(a) * (rPulse - 4), sy + Math.sin(a) * (rPulse - 4));
+          ctx.lineTo(sx + Math.cos(a) * (rPulse + 5), sy + Math.sin(a) * (rPulse + 5));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 6. Expanding rings
+    rings = rings.filter(ring => {
+      const t = (now - ring.startMs) / ring.duration;
+      if (t >= 1) return false;
+      keepAnimating = true;
+      const eased = 1 - Math.pow(1 - t, 3);
+      ctx.save();
+      ctx.strokeStyle = ring.color;
+      ctx.globalAlpha = 1 - t;
+      ctx.lineWidth = Math.max(1, (1 - t) * 4.5);
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, ring.maxR * eased, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return true;
+    });
+
+    // 7. Shockwave X-burst
+    shockBeams = shockBeams.filter(b => {
+      const t = (now - b.startMs) / b.duration;
+      if (t >= 1) return false;
+      keepAnimating = true;
+      ctx.save();
+      ctx.strokeStyle = '#f5b731';
+      ctx.globalAlpha = 1 - t;
+      ctx.lineWidth = 3 * (1 - t);
+      const len = cell * 0.9 * (0.4 + t);
+      ctx.beginPath();
+      ctx.moveTo(b.x - len, b.y - len);
+      ctx.lineTo(b.x + len, b.y + len);
+      ctx.moveTo(b.x + len, b.y - len);
+      ctx.lineTo(b.x - len, b.y + len);
+      ctx.stroke();
+      ctx.restore();
+      return true;
+    });
+
+    // 8. Particles
+    particles = particles.filter(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+      p.life -= 0.036;
+      if (p.life <= 0) return false;
+      keepAnimating = true;
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    });
+
+    ctx.restore();
+
+    if (keepAnimating) {
+      rafId = requestAnimationFrame(render);
+    }
+  }
+
+  function requestRender() {
+    if (!rafId) {
+      rafId = requestAnimationFrame(render);
+    }
+  }
+
+  // --- Symmetry Totem Mini-Canvas ---
+  function drawSymmetryTotem(pattern) {
+    const tc = el('totemCanvas');
+    const tctx = tc.getContext('2d');
+    const w = tc.width;
+    const h = tc.height;
+    tctx.clearRect(0, 0, w, h);
+    tctx.fillStyle = '#fcfbf7';
+    tctx.fillRect(0, 0, w, h);
+
+    const cell = w / Engine.SIZE;
+    tctx.strokeStyle = '#e3ddd1';
+    tctx.lineWidth = 1;
+    for (let i = 1; i < Engine.SIZE; i++) {
+      tctx.beginPath();
+      tctx.moveTo(i * cell, 0);
+      tctx.lineTo(i * cell, h);
+      tctx.moveTo(0, i * cell);
+      tctx.lineTo(w, i * cell);
+      tctx.stroke();
+    }
+
+    if (!pattern) {
+      tctx.fillStyle = '#c8bfb0';
+      tctx.beginPath();
+      tctx.arc(w / 2, h / 2, cell * 0.45, 0, Math.PI * 2);
+      tctx.fill();
+      return;
+    }
+
+    // Crease line
+    tctx.strokeStyle = '#d64527';
+    tctx.lineWidth = 3;
+    tctx.beginPath();
+    if (pattern.axis === 'h') {
+      const y = pattern.line * cell;
+      tctx.moveTo(0, y);
+      tctx.lineTo(w, y);
+    } else {
+      const x = pattern.line * cell;
+      tctx.moveTo(x, 0);
+      tctx.lineTo(x, h);
+    }
+    tctx.stroke();
+
+    // Mirrored smash pairs
+    for (const s of pattern.smashes) {
+      const fx = (s.from[1] + 0.5) * cell;
+      const fy = (s.from[0] + 0.5) * cell;
+      const tx = (s.to[1] + 0.5) * cell;
+      const ty = (s.to[0] + 0.5) * cell;
+
+      tctx.strokeStyle = 'rgba(214, 69, 39, 0.45)';
+      tctx.lineWidth = 2;
+      tctx.beginPath();
+      tctx.moveTo(fx, fy);
+      tctx.lineTo(tx, ty);
+      tctx.stroke();
+
+      tctx.fillStyle = '#1f2421';
+      tctx.beginPath();
+      tctx.arc(fx, fy, cell * 0.24, 0, Math.PI * 2);
+      tctx.fill();
+
+      tctx.fillStyle = '#d64527';
+      tctx.beginPath();
+      tctx.arc(tx, ty, cell * 0.28, 0, Math.PI * 2);
+      tctx.fill();
+    }
+  }
+
+  // --- UI Updates ---
+  function updatePreviewBanner(preview) {
+    const bar = el('previewBar');
+    const txt = el('previewText');
+    const t = ui();
+    bar.classList.remove('is-smash', 'is-resonance', 'is-shockwave');
+
+    if (!preview) {
+      txt.textContent = state.mode === 'daily' ? t.hintDailyIdle : t.hintIdle;
+      return;
+    }
+    if (!preview.valid) {
+      txt.textContent = t.previewEmpty;
+      return;
+    }
+    const n = preview.smashes.length;
+    if (n >= 3) {
+      bar.classList.add('is-shockwave');
+      txt.textContent = t.previewShockwave(n);
+    } else if (n === 2) {
+      bar.classList.add('is-resonance');
+      txt.textContent = t.previewResonance(n);
+    } else if (n === 1) {
+      bar.classList.add('is-smash');
+      txt.textContent = t.previewSmash1;
+    } else {
+      txt.textContent = t.previewTransfer(preview.transfers.length);
+    }
+  }
+
+  function updateHUD() {
+    const t = ui();
+    const isDaily = state.mode === 'daily';
+
+    el('modeEndless').classList.toggle('active', !isDaily);
+    el('modeEndless').setAttribute('aria-selected', String(!isDaily));
+    el('modeDaily').classList.toggle('active', isDaily);
+    el('modeDaily').setAttribute('aria-selected', String(isDaily));
+
+    if (isDaily) {
+      el('statPrimaryLabel').textContent = t.folds;
+      el('statPrimaryVal').textContent = String(state.folds);
+      el('statSecondaryLabel').textContent = t.left;
+      el('statSecondaryVal').textContent = String(Engine.countDots(state.grid));
+    } else {
+      el('statPrimaryLabel').textContent = t.score;
+      el('statPrimaryVal').textContent = String(state.score);
+      el('statSecondaryLabel').textContent = t.best;
+      el('statSecondaryVal').textContent = String(Math.max(stats.bestScore, state.score));
+    }
+
+    const rank = Engine.getRank(state.bestSmash, state.score);
+    el('statRankEmoji').textContent = rank.emoji;
+    el('statRankName').textContent = t.ranks[rank.id];
+
+    const muteBtn = el('muteBtn');
+    muteBtn.textContent = stats.muted ? '🔇' : '🔊';
+    muteBtn.setAttribute('aria-pressed', String(stats.muted));
+    muteBtn.setAttribute('aria-label', stats.muted ? t.soundOff : t.soundOn);
+  }
+
+  function showResultOverlay() {
+    const t = ui();
+    const overlay = el('resultOverlay');
+    const rank = Engine.getRank(state.bestSmash, state.score);
+    const won = state.status === 'won';
+
+    el('resultRankBadge').textContent = rank.emoji;
+    el('resultTitle').textContent = won ? t.wonTitle : t.overTitle;
+    el('resultSub').textContent = won ? t.wonSub(state.folds, state.dayKey) : t.overSub;
+    el('totemCaption').textContent = t.totemBest(state.bestSmash);
+    el('overlayToast').textContent = '';
+
+    if (state.mode === 'daily') {
+      el('resultMetrics').textContent = t.metricsDaily(state.folds, stats.dailyBest[state.dayKey], state.bestSmash);
+    } else {
+      el('resultMetrics').textContent = t.metricsEndless(state.score, Math.max(stats.bestScore, state.score), state.folds, state.bestSmash);
+    }
+
+    drawSymmetryTotem(state.bestPattern);
+    overlay.hidden = false;
+  }
+
+  function hideResultOverlay() {
+    el('resultOverlay').hidden = true;
+  }
+
+  function startNewGame(mode) {
+    drag = null;
+    hoverCrease = null;
+    anim = null;
+    particles = [];
+    rings = [];
+    shockBeams = [];
+    hideResultOverlay();
+    state = Engine.createInitialState(mode || state.mode);
+    el('shareToast').textContent = '';
+    updateHUD();
+    updatePreviewBanner(null);
+    requestRender();
+  }
+
+  async function copyShareReport(toastEl) {
+    const t = ui();
+    const rank = Engine.getRank(state.bestSmash, state.score);
+    const report = Engine.buildShareReport(state, currentLang(), t.ranks[rank.id]);
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(report);
+        ok = true;
+      }
+    } catch {}
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = report;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch {}
+    }
+    toastEl.textContent = ok ? t.copied : t.copyFailed;
+    setTimeout(() => {
+      if (toastEl.textContent === (ok ? t.copied : t.copyFailed)) {
+        toastEl.textContent = '';
+      }
+    }, 2600);
+  }
+
+  function translate() {
+    const code = currentLang();
+    const tShell = messages[code];
+    const tUi = ui();
+
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = tShell.auto;
+    language.value = choice || 'auto';
+
+    for (const id of ['language', 'help', 'close']) {
+      el(id).setAttribute('aria-label', tShell[id]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) {
+      node.textContent = tShell[node.dataset.text];
+    }
+    for (const node of document.querySelectorAll('[data-ui]')) {
+      const val = tUi[node.dataset.ui];
+      if (typeof val === 'string') node.textContent = val;
+    }
+
+    updateHUD();
+    updatePreviewBanner(drag?.preview || hoverCrease?.preview || null);
+    if (!el('resultOverlay').hidden) {
+      showResultOverlay();
+    }
+  }
+
+  // --- Event Wiring ---
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(LANG_KEY, choice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+
+  window.addEventListener('languagechange', () => {
+    if (!choice) translate();
+  });
+
+  el('help').onclick = () => dialog.showModal();
+  el('muteBtn').onclick = () => {
+    stats.muted = !stats.muted;
+    saveStats();
+    updateHUD();
+    if (!stats.muted) ensureAudio();
+  };
+  el('modeEndless').onclick = () => startNewGame('endless');
+  el('modeDaily').onclick = () => startNewGame('daily');
+  el('restartBtn').onclick = () => startNewGame(state.mode);
+  el('overlayRestart').onclick = () => startNewGame(state.mode);
+  el('shareBtn').onclick = () => copyShareReport(el('shareToast'));
+  el('overlayShare').onclick = () => copyShareReport(el('overlayToast'));
+
+  window.addEventListener('resize', resizeCanvas);
+
+  buildCreaseHandles();
+  translate();
+  resizeCanvas();
+})();
 </script>
 </body>
 </html>

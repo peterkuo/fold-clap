@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="fold-clap — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="description" content="FOLD CLAP — Fold the 6×6 paper grid to smash colliding ink dots in a minimalist offline puzzle.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="fold-clap">
-  <meta property="og:description" content="fold-clap — a simple offline counter for phones, tablets and desktops.">
-  <title>fold-clap</title>
+  <meta property="og:title" content="FOLD CLAP">
+  <meta property="og:description" content="Fold the 6×6 paper grid to smash colliding ink dots in a minimalist offline puzzle.">
+  <title>FOLD CLAP</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,25 +25,97 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">fold-clap</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong class="title" dir="ltr">FOLD CLAP</strong>
+        <span class="byline" dir="ltr">by TaiOne</span>
+        <small id="version" class="ver-badge" dir="ltr"></small>
+      </div>
+      <div class="top-controls">
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Sound" aria-pressed="false">🔊</button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <section class="hud" aria-label="Game controls and score">
+      <div class="mode-tabs" role="tablist">
+        <button id="modeEndless" type="button" role="tab" aria-selected="true" class="mode-tab active" data-ui="modeEndless">Endless</button>
+        <button id="modeDaily" type="button" role="tab" aria-selected="false" class="mode-tab" data-ui="modeDaily">Daily Fold</button>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat-pill">
+          <span class="stat-label" id="statPrimaryLabel" data-ui="score">Score</span>
+          <strong class="stat-value" id="statPrimaryVal" dir="ltr">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label" id="statSecondaryLabel" data-ui="best">Best</span>
+          <strong class="stat-value" id="statSecondaryVal" dir="ltr">0</strong>
+        </div>
+        <div class="stat-pill rank-pill">
+          <span class="stat-label" id="statRankEmoji" aria-hidden="true">✈️</span>
+          <strong class="stat-value rank-name" id="statRankName">Paper Plane</strong>
+        </div>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div class="preview-bar" id="previewBar" role="status" aria-live="polite">
+      <span id="previewText" data-ui="hintIdle">Drag paper or tap a crease to fold &amp; smash</span>
+    </div>
+
+    <section class="stage-wrap" aria-label="Origami board">
+      <div class="board-frame" id="boardFrame">
+        <div class="creases creases-top" id="creasesTop" aria-label="Top fold lines"></div>
+        <div class="creases creases-left" id="creasesLeft" aria-label="Left fold lines"></div>
+        <div class="canvas-box" id="canvasBox">
+          <canvas id="boardCanvas" width="720" height="720"></canvas>
+          <div class="overlay" id="resultOverlay" hidden>
+            <div class="result-card">
+              <div class="result-badge" id="resultRankBadge">✈️</div>
+              <h2 class="result-title" id="resultTitle">Game Over</h2>
+              <p class="result-sub" id="resultSub"></p>
+              <div class="totem-wrap">
+                <canvas id="totemCanvas" width="168" height="168" aria-label="Best symmetry totem"></canvas>
+                <span class="totem-caption" id="totemCaption"></span>
+              </div>
+              <div class="result-metrics" id="resultMetrics"></div>
+              <div class="result-actions">
+                <button id="overlayRestart" type="button" class="btn-primary" data-ui="playAgain">Play Again</button>
+                <button id="overlayShare" type="button" class="btn-secondary" data-ui="copyReport">Copy Report</button>
+              </div>
+              <span class="copy-toast" id="overlayToast" role="status"></span>
+            </div>
+          </div>
+        </div>
+        <div class="creases creases-right" id="creasesRight" aria-label="Right fold lines"></div>
+        <div class="creases creases-bottom" id="creasesBottom" aria-label="Bottom fold lines"></div>
+      </div>
+    </section>
+
+    <footer class="action-bar">
+      <button id="restartBtn" type="button" class="btn-secondary" data-ui="restart">Restart</button>
+      <button id="shareBtn" type="button" class="btn-secondary" data-ui="share">Share</button>
+      <span id="shareToast" class="share-toast" role="status" aria-live="polite"></span>
+    </footer>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="rules-box" id="rulesBox">
+      <h3 data-ui="rulesTitle">How to Play</h3>
+      <ul>
+        <li data-ui="rule1">Drag anywhere on the 6×6 paper (or tap a crease marker) to fold.</li>
+        <li data-ui="rule2">Colliding ink dots smash and clear together, regardless of life.</li>
+        <li data-ui="rule3">Lone dots on the folded flap stamp across to the mirror cell.</li>
+        <li data-ui="rule4">Dots start at life 4. Normally all dots lose 1 life per fold; 0 = Game Over.</li>
+        <li data-ui="rule5">Smash 2+ pairs in one fold for Time Resonance: no countdown &amp; all dots +1 life (max 4).</li>
+        <li data-ui="rule6">Smash 3+ pairs for Paper Shockwave: shatters 1 lowest-life orphan dot too!</li>
+      </ul>
+    </div>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

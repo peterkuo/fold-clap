@@ -1,6 +1,23 @@
-# fold-clap
+# FOLD CLAP (`fold-clap`) — v001 · Beta
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+**FOLD CLAP（FOLD 摺紙 / 對摺拍殺）** is a minimalist, zero-dependency offline origami puzzle for phones, tablets, and desktops.
+
+Fold a 6×6 washi paper sheet along any of its 5 horizontal or 5 vertical creases to smash colliding ink dots before their 4-turn life halos run out.
+
+- **Live Demo (GitHub Pages)**: [https://peterkuo.github.io/fold-clap/](https://peterkuo.github.io/fold-clap/)
+- **Source**: [https://github.com/peterkuo/fold-clap](https://github.com/peterkuo/fold-clap)
+
+## Core Rules
+
+1. **Single-finger whole-board drag** (or tap/click any crease marker) to fold the 6×6 paper with real-time 2.5D translucent preview.
+2. **Collision Smash**: Two colliding ink dots shatter and clear together regardless of remaining life.
+3. **Lone Transfer**: Unmatched dots on the folded flap stamp across to their mirror cell (moved, never duplicated).
+4. **4-Turn Life Halo (`4 → 3 → 2 → 1`)**: New dots spawn at life `4`. Normally all surviving dots lose `1` life after a fold; hitting `0` bursts the paper (Game Over).
+5. **Time Resonance (≥2 pairs smashed in 1 fold)**: No countdown this turn, all surviving dots gain `+1` life (hard cap `4`), and score multiplies.
+6. **Paper Shockwave (≥3 pairs smashed in 1 fold)**: Also shatters 1 lowest-life orphan dot automatically.
+7. **Two Modes**:
+   - **Endless**: Chase high score, max single-fold smash, and Origami Ranks (`Paper Plane → Paper Crane → Origami Lotus → Phoenix → Crown`).
+   - **Daily Fold**: Deterministic daily board (Mulberry32 seeded by local date) — clear the board in the fewest folds and copy an Emoji crease report.
 
 ## Page views
 
@@ -8,35 +25,20 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 
 ## Updates and offline use
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it.
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+With the page focused, use `Ctrl+S`, `⌘S` or **? → Download offline HTML** to save a single portable offline HTML file.
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git. Run from the project root:
 
 ```sh
+node tools/icons.mjs
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
 node tools/preview.mjs
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
 
 ## Author and license
 

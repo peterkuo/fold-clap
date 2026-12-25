@@ -22,4 +22,6 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- 核心邏輯獨立於 `engine.js`（純函式、無 DOM 相依，供瀏覽器、`offline.html` 與 Node 單元測試共用），更新檔案清單時須同步更新 `sw.js`。
+- 6×6 棋盤容器必須維持 `touch-action: none`，確保手機單指拖曳折紙不觸發頁面捲動。
+- `version.js` 維持 `const RELEASE = 'v001';` 格式，UI 版號徽章於 `Beta` 階段顯示 `v001 · Beta`。
