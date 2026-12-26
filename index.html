@@ -33,8 +33,7 @@
         <small id="version" class="ver-badge" dir="ltr"></small>
       </div>
       <div class="top-controls">
-        <button id="muteBtn" type="button" class="icon-btn" aria-label="Sound" aria-pressed="false">🔊</button>
-        <select id="language" aria-label="Language"></select>
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Sound" aria-pressed="false"></button>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -44,7 +43,7 @@
         <button id="modeEndless" type="button" role="tab" aria-selected="true" class="mode-tab active" data-ui="modeEndless">Endless</button>
         <button id="modeDaily" type="button" role="tab" aria-selected="false" class="mode-tab" data-ui="modeDaily">Daily Fold</button>
       </div>
-      <div class="stats" aria-live="polite">
+      <div class="stats" id="statsBar" aria-live="polite">
         <div class="stat-pill">
           <span class="stat-label" id="statPrimaryLabel" data-ui="score">Score</span>
           <strong class="stat-value" id="statPrimaryVal" dir="ltr">0</strong>
@@ -53,15 +52,15 @@
           <span class="stat-label" id="statSecondaryLabel" data-ui="best">Best</span>
           <strong class="stat-value" id="statSecondaryVal" dir="ltr">0</strong>
         </div>
-        <div class="stat-pill rank-pill">
-          <span class="stat-label" id="statRankEmoji" aria-hidden="true">✈️</span>
+        <div class="stat-pill rank-pill" id="rankPill">
+          <span class="rank-icon" id="statRankIcon" aria-hidden="true"></span>
           <strong class="stat-value rank-name" id="statRankName">Paper Plane</strong>
         </div>
       </div>
     </section>
 
     <div class="preview-bar" id="previewBar" role="status" aria-live="polite">
-      <span id="previewText" data-ui="hintIdle">Drag paper or tap a crease to fold &amp; smash</span>
+      <span id="previewText" data-ui="hintIdle">Drag paper or hold a crease edge to preview &amp; fold</span>
     </div>
 
     <section class="stage-wrap" aria-label="Origami board">
@@ -72,7 +71,7 @@
           <canvas id="boardCanvas" width="720" height="720"></canvas>
           <div class="overlay" id="resultOverlay" hidden>
             <div class="result-card">
-              <div class="result-badge" id="resultRankBadge">✈️</div>
+              <div class="result-badge" id="resultRankBadge" aria-hidden="true"></div>
               <h2 class="result-title" id="resultTitle">Game Over</h2>
               <p class="result-sub" id="resultSub"></p>
               <div class="totem-wrap">
@@ -82,7 +81,7 @@
               <div class="result-metrics" id="resultMetrics"></div>
               <div class="result-actions">
                 <button id="overlayRestart" type="button" class="btn-primary" data-ui="playAgain">Play Again</button>
-                <button id="overlayShare" type="button" class="btn-secondary" data-ui="copyReport">Copy Report</button>
+                <button id="overlayShare" type="button" class="btn-secondary" data-ui="copyReport">Share Report</button>
               </div>
               <span class="copy-toast" id="overlayToast" role="status"></span>
             </div>
@@ -94,26 +93,32 @@
     </section>
 
     <footer class="action-bar">
-      <button id="restartBtn" type="button" class="btn-secondary" data-ui="restart">Restart</button>
-      <button id="shareBtn" type="button" class="btn-secondary" data-ui="share">Share</button>
-      <span id="shareToast" class="share-toast" role="status" aria-live="polite"></span>
+      <button id="restartBtn" type="button" class="btn-secondary" data-ui="restart" disabled>Restart</button>
+      <button id="shareBtn" type="button" class="btn-secondary" data-ui="share" hidden>Share</button>
     </footer>
   </main>
+
+  <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <div class="rules-box" id="rulesBox">
       <h3 data-ui="rulesTitle">How to Play</h3>
       <ul>
-        <li data-ui="rule1">Drag anywhere on the 6×6 paper (or tap a crease marker) to fold.</li>
-        <li data-ui="rule2">Colliding ink dots smash and clear together, regardless of life.</li>
-        <li data-ui="rule3">Lone dots on the folded flap stamp across to the mirror cell.</li>
-        <li data-ui="rule4">Dots start at life 4. Normally all dots lose 1 life per fold; 0 = Game Over.</li>
-        <li data-ui="rule5">Smash 2+ pairs in one fold for Time Resonance: no countdown &amp; all dots +1 life (max 4).</li>
-        <li data-ui="rule6">Smash 3+ pairs for Paper Shockwave: shatters 1 lowest-life orphan dot too!</li>
+        <li data-ui="rule1">Drag anywhere on the 6×6 paper (or press and hold an edge crease marker to preview, release to fold).</li>
+        <li data-ui="rule2">Colliding ink dots smash and clear together, regardless of remaining life.</li>
+        <li data-ui="rule3">Lone dots on the folded flap stamp across to the mirror cell (alternating grid tint hints parity).</li>
+        <li data-ui="rule4">Dots start at life 4 (number = turns left). Normally all dots lose 1 life per fold; 0 = Game Over.</li>
+        <li data-ui="rule5">Smash 2+ pairs in one fold: no countdown &amp; all surviving dots heal +1 life (max 4).</li>
+        <li data-ui="rule6">Smash 3+ pairs in one fold: also shatters 1 lowest-life dot automatically.</li>
+        <li data-ui="rule7">Daily Fold uses 10 fixed dots with no new spawns; if 1 lone dot remains after a smash, Final Echo clears it automatically.</li>
       </ul>
     </div>
     <!-- web:install -->

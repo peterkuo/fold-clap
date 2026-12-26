@@ -33,15 +33,15 @@
 * { box-sizing: border-box; }
 
 /* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px; }
+:root { --top-gap: 28px; }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 5svh, 58px); }
+  :root { --top-gap: clamp(28px, 3.8svh, 44px); }
 }
 @media (max-height: 760px) {
-  :root { --top-gap: 28px; }
+  :root { --top-gap: 20px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 20px; }
+  :root { --top-gap: 14px; }
 }
 
 html, body {
@@ -105,12 +105,9 @@ body {
 }
 
 .ver-badge {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--sage);
-  background: #e7e2d7;
-  padding: 2px 7px;
-  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-soft);
   white-space: nowrap;
 }
 
@@ -145,19 +142,30 @@ button, select, #offline {
   font-size: 1rem;
 }
 
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
 #language {
-  min-width: 96px;
-  max-width: 130px;
+  min-width: 132px;
+  max-width: 180px;
   font-size: 0.9rem;
-  padding: 8px 8px;
+  padding: 8px 10px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-button:active {
+button:active:not(:disabled) {
   transform: scale(0.97);
   filter: brightness(0.93);
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
 }
 
 :focus-visible {
@@ -201,6 +209,30 @@ button:active {
   display: grid;
   grid-template-columns: 1fr 1fr 1.25fr;
   gap: 8px;
+}
+
+.stats.is-daily {
+  grid-template-columns: 1fr 1fr;
+}
+
+.rank-pill[hidden] {
+  display: none;
+}
+
+.rank-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--sage);
+  flex-shrink: 0;
+}
+
+.rank-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .stat-pill {
@@ -281,10 +313,10 @@ button:active {
 }
 
 .board-frame {
-  --board-size: min(calc(100vw - 72px), 392px, 50dvh);
+  --board-size: min(calc(100vw - 56px), 420px, 56dvh);
   display: grid;
-  grid-template-columns: 24px var(--board-size) 24px;
-  grid-template-rows: 24px var(--board-size) 24px;
+  grid-template-columns: 26px var(--board-size) 26px;
+  grid-template-rows: 26px var(--board-size) 26px;
   align-items: center;
   justify-items: center;
   user-select: none;
@@ -301,7 +333,7 @@ button:active {
 .creases-top, .creases-bottom {
   grid-column: 2;
   width: 100%;
-  height: 24px;
+  height: 26px;
 }
 
 .creases-top { grid-row: 1; }
@@ -310,7 +342,7 @@ button:active {
 .creases-left, .creases-right {
   grid-row: 2;
   height: 100%;
-  width: 24px;
+  width: 26px;
 }
 
 .creases-left { grid-column: 1; }
@@ -318,35 +350,43 @@ button:active {
 
 .crease-btn {
   position: absolute;
-  min-width: 22px;
-  min-height: 22px;
-  width: 22px;
-  height: 22px;
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-  font-weight: 800;
+  color: var(--line-strong);
   display: flex;
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
+  touch-action: none;
 }
 
-.crease-btn::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--line-strong);
-  transition: transform 120ms ease, background-color 120ms ease;
+.crease-btn svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+  transition: transform 120ms ease, color 120ms ease;
 }
 
-.crease-btn:hover::after,
-.crease-btn.active::after {
-  background: var(--accent);
-  transform: scale(1.45);
+.crease-btn:hover,
+.crease-btn:focus-visible,
+.crease-btn.active {
+  color: var(--accent);
+}
+
+.crease-btn:hover svg,
+.crease-btn:focus-visible svg,
+.crease-btn.active svg {
+  transform: scale(1.28);
+}
+
+.crease-btn:active:not(:disabled) {
+  transform: translate(-50%, -50%);
+  filter: none;
 }
 
 .canvas-box {
@@ -413,8 +453,18 @@ button:active {
 }
 
 .result-badge {
-  font-size: 1.8rem;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--sage);
+}
+
+.result-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .result-title {
@@ -477,6 +527,11 @@ button:active {
   color: var(--ink);
 }
 
+.btn-confirm {
+  background: var(--accent);
+  color: var(--surface);
+}
+
 .copy-toast {
   font-size: 0.78rem;
   color: var(--sage);
@@ -499,12 +554,50 @@ button:active {
   font-size: 0.92rem;
 }
 
-.share-toast {
-  width: 100%;
+.action-bar [hidden] {
+  display: none;
+}
+
+/* Top Layer Toast (R098) */
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  top: auto;
+  right: auto;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(31, 36, 33, 0.24);
+  max-width: min(90vw, 24rem);
   text-align: center;
-  font-size: 0.8rem;
-  color: var(--sage);
-  min-height: 1.2em;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.app-toast:not(:popover-open):not(.is-open) {
+  display: none;
+}
+
+/* Dialog Language Row */
+.dialog-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.dialog-lang-row label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 /* Help Dialog */
@@ -624,8 +717,7 @@ pre {
         <small id="version" class="ver-badge" dir="ltr"></small>
       </div>
       <div class="top-controls">
-        <button id="muteBtn" type="button" class="icon-btn" aria-label="Sound" aria-pressed="false">🔊</button>
-        <select id="language" aria-label="Language"></select>
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Sound" aria-pressed="false"></button>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -635,7 +727,7 @@ pre {
         <button id="modeEndless" type="button" role="tab" aria-selected="true" class="mode-tab active" data-ui="modeEndless">Endless</button>
         <button id="modeDaily" type="button" role="tab" aria-selected="false" class="mode-tab" data-ui="modeDaily">Daily Fold</button>
       </div>
-      <div class="stats" aria-live="polite">
+      <div class="stats" id="statsBar" aria-live="polite">
         <div class="stat-pill">
           <span class="stat-label" id="statPrimaryLabel" data-ui="score">Score</span>
           <strong class="stat-value" id="statPrimaryVal" dir="ltr">0</strong>
@@ -644,15 +736,15 @@ pre {
           <span class="stat-label" id="statSecondaryLabel" data-ui="best">Best</span>
           <strong class="stat-value" id="statSecondaryVal" dir="ltr">0</strong>
         </div>
-        <div class="stat-pill rank-pill">
-          <span class="stat-label" id="statRankEmoji" aria-hidden="true">✈️</span>
+        <div class="stat-pill rank-pill" id="rankPill">
+          <span class="rank-icon" id="statRankIcon" aria-hidden="true"></span>
           <strong class="stat-value rank-name" id="statRankName">Paper Plane</strong>
         </div>
       </div>
     </section>
 
     <div class="preview-bar" id="previewBar" role="status" aria-live="polite">
-      <span id="previewText" data-ui="hintIdle">Drag paper or tap a crease to fold &amp; smash</span>
+      <span id="previewText" data-ui="hintIdle">Drag paper or hold a crease edge to preview &amp; fold</span>
     </div>
 
     <section class="stage-wrap" aria-label="Origami board">
@@ -663,7 +755,7 @@ pre {
           <canvas id="boardCanvas" width="720" height="720"></canvas>
           <div class="overlay" id="resultOverlay" hidden>
             <div class="result-card">
-              <div class="result-badge" id="resultRankBadge">✈️</div>
+              <div class="result-badge" id="resultRankBadge" aria-hidden="true"></div>
               <h2 class="result-title" id="resultTitle">Game Over</h2>
               <p class="result-sub" id="resultSub"></p>
               <div class="totem-wrap">
@@ -673,7 +765,7 @@ pre {
               <div class="result-metrics" id="resultMetrics"></div>
               <div class="result-actions">
                 <button id="overlayRestart" type="button" class="btn-primary" data-ui="playAgain">Play Again</button>
-                <button id="overlayShare" type="button" class="btn-secondary" data-ui="copyReport">Copy Report</button>
+                <button id="overlayShare" type="button" class="btn-secondary" data-ui="copyReport">Share Report</button>
               </div>
               <span class="copy-toast" id="overlayToast" role="status"></span>
             </div>
@@ -685,26 +777,32 @@ pre {
     </section>
 
     <footer class="action-bar">
-      <button id="restartBtn" type="button" class="btn-secondary" data-ui="restart">Restart</button>
-      <button id="shareBtn" type="button" class="btn-secondary" data-ui="share">Share</button>
-      <span id="shareToast" class="share-toast" role="status" aria-live="polite"></span>
+      <button id="restartBtn" type="button" class="btn-secondary" data-ui="restart" disabled>Restart</button>
+      <button id="shareBtn" type="button" class="btn-secondary" data-ui="share" hidden>Share</button>
     </footer>
   </main>
+
+  <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <div class="rules-box" id="rulesBox">
       <h3 data-ui="rulesTitle">How to Play</h3>
       <ul>
-        <li data-ui="rule1">Drag anywhere on the 6×6 paper (or tap a crease marker) to fold.</li>
-        <li data-ui="rule2">Colliding ink dots smash and clear together, regardless of life.</li>
-        <li data-ui="rule3">Lone dots on the folded flap stamp across to the mirror cell.</li>
-        <li data-ui="rule4">Dots start at life 4. Normally all dots lose 1 life per fold; 0 = Game Over.</li>
-        <li data-ui="rule5">Smash 2+ pairs in one fold for Time Resonance: no countdown &amp; all dots +1 life (max 4).</li>
-        <li data-ui="rule6">Smash 3+ pairs for Paper Shockwave: shatters 1 lowest-life orphan dot too!</li>
+        <li data-ui="rule1">Drag anywhere on the 6×6 paper (or press and hold an edge crease marker to preview, release to fold).</li>
+        <li data-ui="rule2">Colliding ink dots smash and clear together, regardless of remaining life.</li>
+        <li data-ui="rule3">Lone dots on the folded flap stamp across to the mirror cell (alternating grid tint hints parity).</li>
+        <li data-ui="rule4">Dots start at life 4 (number = turns left). Normally all dots lose 1 life per fold; 0 = Game Over.</li>
+        <li data-ui="rule5">Smash 2+ pairs in one fold: no countdown &amp; all surviving dots heal +1 life (max 4).</li>
+        <li data-ui="rule6">Smash 3+ pairs in one fold: also shatters 1 lowest-life dot automatically.</li>
+        <li data-ui="rule7">Daily Fold uses 10 fixed dots with no new spawns; if 1 lone dot remains after a smash, Final Echo clears it automatically.</li>
       </ul>
     </div>
     <p data-text="fixedVersion"></p>
@@ -734,7 +832,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1403,6 +1501,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         flapDotCount: 0,
         smashes: [],
         transfers: [],
+        shockwaveTarget: null,
         nextGrid: cloneGrid(grid)
       };
     }
@@ -1443,6 +1542,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       }
     }
 
+    const shockwaveTarget = smashes.length >= 3 ? findLowestLifeDot(nextGrid) : null;
+
     return {
       valid: flapDotCount > 0,
       axis,
@@ -1451,6 +1552,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       flapDotCount,
       smashes,
       transfers,
+      shockwaveTarget,
       nextGrid
     };
   }
@@ -1689,7 +1791,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   function buildShareReport(state, lang, rankName) {
     const rank = getRank(state.bestSmash, state.score);
     const isZh = lang === 'zh-TW' || lang === 'zh-CN';
-    const creaseStrip = state.history
+    const creaseStripBase = state.history
       .slice(0, 24)
       .map(h => {
         if (h.shockwave) return '🌊';
@@ -1698,6 +1800,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         return h.axis === 'h' ? '➖' : '➗';
       })
       .join('');
+    const creaseStrip = creaseStripBase + (state.history.length > 24 ? `…(+${state.history.length - 24})` : '');
 
     const url = 'https://peterkuo.github.io/fold-clap/';
     if (state.mode === 'daily') {
@@ -1736,6 +1839,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     createEmptyGrid,
     cloneGrid,
     countDots,
+    findLowestLifeDot,
     isValidFold,
     isOnFlap,
     mirrorCell,
@@ -1762,6 +1866,24 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const LANG_KEY = 'fold-clap.language';
   const SAVE_KEY = 'fold-clap.stats.v1';
 
+  const SOUND_ON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.8a8.8 8.8 0 0 1 0 12.4"/></svg>';
+  const SOUND_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6"/><path d="M21 9l-5 6"/></svg>';
+
+  const RANK_SVGS = {
+    plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L21 4l-7.5 17-2.6-6.9L3 11.5z"/><path d="M10.9 14.1L21 4"/></svg>',
+    crane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14l7-4 5-6 3 6 3-1-4 5-5 5-4-3-5-2z"/><path d="M10 10l4 5"/></svg>',
+    lotus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c2.4 3.2 3.2 6.8 0 11-3.2-4.2-2.4-7.8 0-11z"/><path d="M12 15c-4.2-.6-7-3-8-6.5 3.4.3 5.9 2.1 8 6.5z"/><path d="M12 15c4.2-.6 7-3 8-6.5-3.4.3-5.9 2.1-8 6.5z"/><path d="M5 18.5h14"/></svg>',
+    phoenix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 7l-3.5 6 2.5 5-7-2.5L5 18l2.5-5L4 7l5.5 1.5L12 3z"/><path d="M12 8.5v7"/></svg>',
+    crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l2-9 4.5 4L12 6l2.5 6L19 8l2 9H3z"/><path d="M4 20h16"/></svg>'
+  };
+
+  const CREASE_ARROW_SVGS = {
+    right: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',
+    left: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>',
+    down: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6L8 10.5 12.5 6"/></svg>',
+    up: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10L8 5.5 12.5 10"/></svg>'
+  };
+
   const UI_TEXT = {
     en: {
       modeEndless: 'Endless',
@@ -1771,18 +1893,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       folds: 'Folds',
       left: 'Dots Left',
       restart: 'Restart',
+      restartConfirm: 'Tap again to restart',
       playAgain: 'Play Again',
       share: 'Share',
-      copyReport: 'Copy Report',
+      copyReport: 'Share Report',
       copied: 'Crease report copied!',
+      shared: 'Crease report shared!',
       copyFailed: 'Copy unavailable here.',
-      hintIdle: 'Drag paper or tap a crease to fold & smash',
+      hintIdle: 'Drag paper or hold a crease edge to preview & fold',
       hintDailyIdle: 'Daily Fold — clear all dots in the fewest folds',
       previewEmpty: 'No dots on this flap — release to cancel',
       previewTransfer: n => `Stamp ${n} dot${n > 1 ? 's' : ''} across · All dots −1 life`,
       previewSmash1: 'CLAP! Smash 1 pair · +100 pts · Surviving −1 life',
-      previewResonance: n => `⚡ TIME RESONANCE! Smash ${n} pairs · All dots +1 life (max 4)`,
-      previewShockwave: n => `🌊 PAPER SHOCKWAVE! Smash ${n} pairs + shatter 1 critical dot!`,
+      previewResonance: n => `RESONANCE! Smash ${n} pairs · All surviving dots +1 life (max 4)`,
+      previewShockwave: n => `SHOCKWAVE! Smash ${n} pairs + shatter 1 lowest-life dot`,
       overTitle: 'Paper Burst',
       overSub: 'An ink dot ran out of life.',
       wonTitle: 'Origami Cleared!',
@@ -1792,6 +1916,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       metricsDaily: (folds, best, smash) => `${folds} folds${best ? ` (Best ${best})` : ''} · Max ${smash}× smash`,
       soundOn: 'Sound on',
       soundOff: 'Sound muted',
+      creaseLabel: (axis, line, dir) => axis === 'v'
+        ? `Fold vertical crease ${line} ${dir}`
+        : `Fold horizontal crease ${line} ${dir}`,
       ranks: {
         plane: 'Paper Plane',
         crane: 'Paper Crane',
@@ -1800,12 +1927,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         crown: 'Crown'
       },
       rulesTitle: 'How to Play',
-      rule1: 'Drag anywhere on the 6×6 paper (or tap a crease marker) to fold.',
-      rule2: 'Colliding ink dots smash and clear together, regardless of life.',
-      rule3: 'Lone dots on the folded flap stamp across to the mirror cell.',
-      rule4: 'Dots start at life 4. Normally all dots lose 1 life per fold; 0 = Game Over.',
-      rule5: 'Smash 2+ pairs in one fold for Time Resonance: no countdown & all dots +1 life (max 4).',
-      rule6: 'Smash 3+ pairs for Paper Shockwave: shatters 1 lowest-life orphan dot too!'
+      rule1: 'Drag anywhere on the 6×6 paper (or press and hold an edge crease marker to preview, release to fold).',
+      rule2: 'Colliding ink dots smash and clear together, regardless of remaining life.',
+      rule3: 'Lone dots on the folded flap stamp across to the mirror cell (alternating grid tint hints parity).',
+      rule4: 'Dots start at life 4 (number = turns left). Normally all dots lose 1 life per fold; 0 = Game Over.',
+      rule5: 'Smash 2+ pairs in one fold: no countdown & all surviving dots heal +1 life (max 4).',
+      rule6: 'Smash 3+ pairs in one fold: also shatters 1 lowest-life dot automatically.',
+      rule7: 'Daily Fold uses 10 fixed dots with no new spawns; if 1 lone dot remains after a smash, Final Echo clears it automatically.'
     },
     'zh-TW': {
       modeEndless: '無盡模式',
@@ -1815,18 +1943,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       folds: '摺數',
       left: '剩餘墨點',
       restart: '重開',
+      restartConfirm: '再按一次重開',
       playAgain: '再摺一局',
       share: '分享戰報',
-      copyReport: '複製摺痕戰報',
-      copied: '已複製 Emoji 摺痕戰報！',
+      copyReport: '分享摺痕戰報',
+      copied: '已複製摺痕戰報！',
+      shared: '已分享摺痕戰報！',
       copyFailed: '此環境無法自動複製。',
-      hintIdle: '單指拖曳紙面或點摺線，對摺拍碎墨點',
+      hintIdle: '單指拖曳紙面，或按住邊緣箭頭預覽後放開對摺',
       hintDailyIdle: '每日一紙 — 用最少摺數清空全盤',
       previewEmpty: '這側沒有墨點 — 鬆手取消',
       previewTransfer: n => `移印搬家 ${n} 顆 · 回合結束全場 −1`,
       previewSmash1: '啪！拍碎 1 對 · +100 分 · 存活點 −1',
-      previewResonance: n => `⚡ 時間共振！拍碎 ${n} 對 · 不倒數且全場 +1（上限 4）`,
-      previewShockwave: n => `🌊 紙張震波！拍碎 ${n} 對＋額外震碎最危急孤兒點！`,
+      previewResonance: n => `雙對共振！拍碎 ${n} 對 · 不倒數且全員回血 +1（上限 4）`,
+      previewShockwave: n => `三對震波！拍碎 ${n} 對＋額外震碎最危急 1 顆`,
       overTitle: '墨點爆裂',
       overSub: '有墨點壽命歸零了。',
       wonTitle: '全盤清場！',
@@ -1836,6 +1966,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       metricsDaily: (folds, best, smash) => `共 ${folds} 摺${best ? `（今日最佳 ${best} 摺）` : ''} · 單摺最高 ${smash} 對`,
       soundOn: '音效開啟',
       soundOff: '音效靜音',
+      creaseLabel: (axis, line, dir) => {
+        const dirZh = { right: '向右對摺', left: '向左對摺', down: '向下對摺', up: '向上對摺' }[dir] || dir;
+        return axis === 'v' ? `垂直摺線 ${line} ${dirZh}` : `水平摺線 ${line} ${dirZh}`;
+      },
       ranks: {
         plane: '紙飛機',
         crane: '千紙鶴',
@@ -1844,12 +1978,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         crown: '皇冠'
       },
       rulesTitle: '規則與操作',
-      rule1: '單指在 6×6 紙面任一處拖曳（或點擊邊緣摺線點）即可對摺。',
-      rule2: '兩個墨點重合不論壽命直接雙雙拍碎清場。',
-      rule3: '折疊面上的落單墨點會直接移印搬家到鏡像對面（不複製）。',
-      rule4: '新點壽命一律為 4。拍碎 0～1 對時，回合結束全場 −1，歸 0 爆裂結束。',
-      rule5: '單摺拍碎 ≥2 對觸發「時間共振」：本回合不倒數，存活點全體 +1（上限 4）！',
-      rule6: '單摺拍碎 ≥3 對觸發「紙張震波」：額外自動震碎場上壽命最低的 1 顆危急點！'
+      rule1: '單指在 6×6 紙面任一處拖曳，或按住邊緣箭頭預覽、移開取消、放開對摺。',
+      rule2: '兩個墨點重合不論剩餘壽命直接雙雙拍碎清場。',
+      rule3: '折疊面上的落單墨點會移印搬家到鏡像對面（淡棋盤格紋可提示奇偶格對應）。',
+      rule4: '墨點上數字為剩餘回合（新點為 4）。拍碎 0～1 對時回合結束全場 −1，歸 0 爆裂。',
+      rule5: '單摺拍碎 ≥2 對：本回合不倒數，存活點全體回血 +1（上限 4）。',
+      rule6: '單摺拍碎 ≥3 對：額外自動震碎場上壽命最低的 1 顆危急點（拖曳時會標示鎖定框）。',
+      rule7: '每日一紙固定 10 顆墨點且不補新點；拍碎後若場上僅剩最後 1 顆，會觸發「終局餘震」自動清場。'
     }
   };
 
@@ -1938,7 +2073,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     noiseNode.start(now);
   }
 
-  function playClap(pairCount, resonance, shockwave) {
+  function playClap(pairCount, resonance, shockwave, finalEcho) {
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -2021,6 +2156,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       sub.start(now + 0.04);
       sub.stop(now + 0.46);
     }
+
+    // Daily mode Final Echo gentle harmonic chime
+    if (finalEcho) {
+      const echoOsc = ctx.createOscillator();
+      echoOsc.type = 'sine';
+      echoOsc.frequency.setValueAtTime(1046.5, now + 0.14);
+      const eg = ctx.createGain();
+      eg.gain.setValueAtTime(0.001, now + 0.14);
+      eg.gain.linearRampToValueAtTime(0.12, now + 0.17);
+      eg.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+      echoOsc.connect(eg).connect(ctx.destination);
+      echoOsc.start(now + 0.14);
+      echoOsc.stop(now + 0.58);
+    }
   }
 
   function playEndSound(won) {
@@ -2047,11 +2196,54 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let state = Engine.createInitialState('endless');
   let drag = null; // { pointerId, startX, startY, curX, curY, axis, line, dir, progress, preview }
   let hoverCrease = null; // { axis, line, dir, preview }
+  let pressedCrease = null; // { btn, pointerId, axis, line, dir, preview, inside }
   let anim = null; // { phase: 'shut'|'open', startMs, prevGrid, fold, result }
   let particles = [];
   let rings = [];
   let shockBeams = [];
   let rafId = 0;
+  let restartArmed = false;
+  let restartConfirmTimer = 0;
+  let toastTimer = 0;
+
+  const prefersReducedMotion = () =>
+    Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function showToast(msg, duration = 2400) {
+    const toast = el('appToast');
+    if (!toast || !msg) return;
+    toast.textContent = msg;
+    clearTimeout(toastTimer);
+    try {
+      if (typeof toast.showPopover === 'function') {
+        if (toast.matches(':popover-open')) toast.hidePopover();
+        toast.showPopover();
+      } else {
+        toast.classList.add('is-open');
+      }
+    } catch {
+      toast.classList.add('is-open');
+    }
+    toastTimer = setTimeout(() => {
+      try {
+        if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+          toast.hidePopover();
+        }
+      } catch {}
+      toast.classList.remove('is-open');
+    }, duration);
+  }
+
+  function disarmRestart() {
+    clearTimeout(restartConfirmTimer);
+    restartConfirmTimer = 0;
+    restartArmed = false;
+    const btn = el('restartBtn');
+    if (btn) {
+      btn.classList.remove('btn-confirm');
+      btn.textContent = ui().restart;
+    }
+  }
 
   // Expose safe update guard for site.js
   window.canApplyFoldUpdate = () => state.folds === 0 || state.status !== 'playing';
@@ -2095,6 +2287,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     requestRender();
   }
 
+  function makeCreaseButton(axis, line, dir, posStyleProp, pct) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'crease-btn';
+    btn.dataset.axis = axis;
+    btn.dataset.line = String(line);
+    btn.dataset.dir = dir;
+    btn.style[posStyleProp] = pct + '%';
+    btn.style[posStyleProp === 'left' ? 'top' : 'left'] = '50%';
+    btn.innerHTML = CREASE_ARROW_SVGS[dir] || '';
+    btn.setAttribute('aria-label', ui().creaseLabel(axis, line, dir));
+    attachCreaseEvents(btn, axis, line, dir);
+    return btn;
+  }
+
   function buildCreaseHandles() {
     const top = el('creasesTop');
     const bottom = el('creasesBottom');
@@ -2105,80 +2312,119 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     left.innerHTML = '';
     right.innerHTML = '';
 
-    // Top edge: lines 1, 2, 3 (vertical folds: wait — top/bottom markers are VERTICAL creases?
-    // Let's make markers intuitively match the crease lines!
-    // Vertical creases (col 1..5) meet the TOP and BOTTOM edges:
-    //   Top edge markers 1..3 fold LEFT->RIGHT (or clicking marker c=1,2 folds left->right, c=4,5 folds right->left, c=3 top folds left->right, c=3 bottom folds right->left!)
-    // Horizontal creases (row 1..5) meet the LEFT and RIGHT edges:
-    //   Left edge markers 1..5: r=1,2 fold top->down, r=4,5 fold bottom->up, r=3 left folds top->down, r=3 right folds bottom->up!
     for (let k = 1; k <= 5; k++) {
       const pct = (k / Engine.SIZE) * 100;
-
-      // Vertical crease handles on Top & Bottom
       const vDirTop = k <= 3 ? 'right' : 'left';
       const vDirBot = k >= 3 ? 'left' : 'right';
-
-      const btnTop = document.createElement('button');
-      btnTop.type = 'button';
-      btnTop.className = 'crease-btn';
-      btnTop.style.left = pct + '%';
-      btnTop.style.top = '50%';
-      btnTop.setAttribute('aria-label', `Vertical fold ${k}`);
-      attachCreaseEvents(btnTop, 'v', k, vDirTop);
-      top.appendChild(btnTop);
-
-      const btnBot = document.createElement('button');
-      btnBot.type = 'button';
-      btnBot.className = 'crease-btn';
-      btnBot.style.left = pct + '%';
-      btnBot.style.top = '50%';
-      btnBot.setAttribute('aria-label', `Vertical fold ${k}`);
-      attachCreaseEvents(btnBot, 'v', k, vDirBot);
-      bottom.appendChild(btnBot);
-
-      // Horizontal crease handles on Left & Right
       const hDirLeft = k <= 3 ? 'down' : 'up';
       const hDirRight = k >= 3 ? 'up' : 'down';
 
-      const btnLeft = document.createElement('button');
-      btnLeft.type = 'button';
-      btnLeft.className = 'crease-btn';
-      btnLeft.style.top = pct + '%';
-      btnLeft.style.left = '50%';
-      btnLeft.setAttribute('aria-label', `Horizontal fold ${k}`);
-      attachCreaseEvents(btnLeft, 'h', k, hDirLeft);
-      left.appendChild(btnLeft);
-
-      const btnRight = document.createElement('button');
-      btnRight.type = 'button';
-      btnRight.className = 'crease-btn';
-      btnRight.style.top = pct + '%';
-      btnRight.style.left = '50%';
-      btnRight.setAttribute('aria-label', `Horizontal fold ${k}`);
-      attachCreaseEvents(btnRight, 'h', k, hDirRight);
-      right.appendChild(btnRight);
+      top.appendChild(makeCreaseButton('v', k, vDirTop, 'left', pct));
+      bottom.appendChild(makeCreaseButton('v', k, vDirBot, 'left', pct));
+      left.appendChild(makeCreaseButton('h', k, hDirLeft, 'top', pct));
+      right.appendChild(makeCreaseButton('h', k, hDirRight, 'top', pct));
     }
+  }
+
+  function isPointerNearButton(btn, clientX, clientY) {
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    return Math.hypot(clientX - cx, clientY - cy) <= 38;
   }
 
   function attachCreaseEvents(btn, axis, line, dir) {
     btn.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'touch' || anim || state.status !== 'playing') return;
+      if (e.pointerType === 'touch' || pressedCrease || anim || state.status !== 'playing') return;
       const preview = Engine.previewFold(state.grid, axis, line, dir);
       hoverCrease = { axis, line, dir, preview };
       updatePreviewBanner(preview);
       requestRender();
     });
+
     btn.addEventListener('pointerleave', () => {
+      if (pressedCrease) return;
       if (hoverCrease && hoverCrease.axis === axis && hoverCrease.line === line && hoverCrease.dir === dir) {
         hoverCrease = null;
         updatePreviewBanner(null);
         requestRender();
       }
     });
-    btn.addEventListener('click', () => {
+
+    btn.addEventListener('pointerdown', e => {
       if (anim || state.status !== 'playing') return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      ensureAudio();
+      try { btn.setPointerCapture(e.pointerId); } catch {}
+      const preview = Engine.previewFold(state.grid, axis, line, dir);
+      pressedCrease = { btn, pointerId: e.pointerId, axis, line, dir, preview, inside: true };
+      hoverCrease = { axis, line, dir, preview };
+      btn.classList.add('active');
+      playRustle();
+      updatePreviewBanner(preview);
+      requestRender();
+    });
+
+    btn.addEventListener('pointermove', e => {
+      if (!pressedCrease || pressedCrease.pointerId !== e.pointerId || pressedCrease.btn !== btn) return;
+      const inside = isPointerNearButton(btn, e.clientX, e.clientY);
+      if (inside === pressedCrease.inside) return;
+      pressedCrease.inside = inside;
+      btn.classList.toggle('active', inside);
+      if (inside) {
+        hoverCrease = { axis, line, dir, preview: pressedCrease.preview };
+        updatePreviewBanner(pressedCrease.preview);
+      } else {
+        hoverCrease = null;
+        updatePreviewBanner(null);
+      }
+      requestRender();
+    });
+
+    function endCreasePress(e, cancelled) {
+      if (!pressedCrease || pressedCrease.pointerId !== e.pointerId || pressedCrease.btn !== btn) return;
+      const active = pressedCrease;
+      pressedCrease = null;
+      btn.classList.remove('active');
       hoverCrease = null;
-      executeFold(axis, line, dir);
+      try { btn.releasePointerCapture(e.pointerId); } catch {}
+
+      if (!cancelled && active.inside && active.preview && active.preview.valid) {
+        executeFold(axis, line, dir, 0.55);
+      } else {
+        updatePreviewBanner(null);
+        requestRender();
+      }
+    }
+
+    btn.addEventListener('pointerup', e => endCreasePress(e, false));
+    btn.addEventListener('pointercancel', e => endCreasePress(e, true));
+
+    // Keyboard accessibility: focus previews, Enter/Space folds
+    btn.addEventListener('focus', () => {
+      if (pressedCrease || anim || state.status !== 'playing') return;
+      const preview = Engine.previewFold(state.grid, axis, line, dir);
+      hoverCrease = { axis, line, dir, preview };
+      updatePreviewBanner(preview);
+      requestRender();
+    });
+
+    btn.addEventListener('blur', () => {
+      if (pressedCrease) return;
+      if (hoverCrease && hoverCrease.axis === axis && hoverCrease.line === line && hoverCrease.dir === dir) {
+        hoverCrease = null;
+        updatePreviewBanner(null);
+        requestRender();
+      }
+    });
+
+    btn.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (anim || state.status !== 'playing') return;
+      e.preventDefault();
+      hoverCrease = null;
+      executeFold(axis, line, dir, 0.55);
     });
   }
 
@@ -2295,10 +2541,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   // --- Execute Fold + Impact Animation ---
   function executeFold(axis, line, dir, startProgress = 0.25) {
+    disarmRestart();
     const prevGrid = Engine.cloneGrid(state.grid);
     const res = Engine.applyFold(state, axis, line, dir);
     if (!res.moved) {
       updatePreviewBanner(res.preview);
+      return;
+    }
+
+    if (prefersReducedMotion()) {
+      playClap(res.pairCount, res.resonance, Boolean(res.shockwaveTarget), Boolean(res.finalEchoTarget));
+      commitFoldState(res);
+      requestRender();
       return;
     }
 
@@ -2354,6 +2608,38 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         maxR: cell * 1.4,
         color: '#2b2421'
       });
+    }
+
+    if (res.finalEchoTarget) {
+      const [fr, fc] = res.finalEchoTarget;
+      const fx = (fc + 0.5) * cell;
+      const fy = (fr + 0.5) * cell;
+      rings.push({
+        x: fx, y: fy,
+        startMs: now,
+        duration: 620,
+        maxR: cell * 1.5,
+        color: '#2f5242'
+      });
+      rings.push({
+        x: fx, y: fy,
+        startMs: now + 70,
+        duration: 540,
+        maxR: cell * 1.05,
+        color: '#f5b731'
+      });
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI * 2 * i) / 10;
+        const speed = 1.4 + Math.random() * 2.0;
+        particles.push({
+          x: fx, y: fy,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          r: 2.2 + Math.random() * 1.8,
+          color: i % 2 === 0 ? '#2f5242' : '#f5b731',
+          life: 1
+        });
+      }
     }
 
     for (const [er, ec] of res.exploded) {
@@ -2610,6 +2896,16 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     ctx.fillStyle = pat || '#fcfbf7';
     ctx.fillRect(0, 0, boardPx, boardPx);
 
+    // 1b. Subtle alternating parity tint (helps intuit odd/even fold collisions)
+    ctx.fillStyle = 'rgba(148, 138, 120, 0.055)';
+    for (let r = 0; r < Engine.SIZE; r++) {
+      for (let cIdx = 0; cIdx < Engine.SIZE; cIdx++) {
+        if ((r + cIdx) % 2 === 1) {
+          ctx.fillRect(cIdx * cell, r * cell, cell, cell);
+        }
+      }
+    }
+
     // 2. Hairline 6x6 fold crease grid
     ctx.strokeStyle = 'rgba(196, 187, 172, 0.7)';
     ctx.lineWidth = 1;
@@ -2646,7 +2942,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         displayGrid = anim.prevGrid;
         if (t >= 1) {
           // Impact moment!
-          playClap(anim.result.pairCount, anim.result.resonance, Boolean(anim.result.shockwaveTarget));
+          playClap(
+            anim.result.pairCount,
+            anim.result.resonance,
+            Boolean(anim.result.shockwaveTarget),
+            Boolean(anim.result.finalEchoTarget)
+          );
           spawnImpactEffects(anim.result);
           commitFoldState(anim.result);
           anim.phase = 'open';
@@ -2683,8 +2984,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
 
     // 3. Draw stationary dots
-    const hasUrgent = displayGrid.some(row => row.some(v => v === 1));
-    if (hasUrgent || (activePreview && activePreview.smashes.length > 0)) {
+    const reduce = prefersReducedMotion();
+    const hasUrgent = !reduce && displayGrid.some(row => row.some(v => v === 1));
+    if (hasUrgent || (!reduce && activePreview && activePreview.smashes.length > 0)) {
       keepAnimating = true;
     }
 
@@ -2698,9 +3000,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         }
 
         const isSmash = smashTargets.has(`${r},${cIdx}`);
-        const jitterX = isSmash ? Math.sin(now * 0.045 + r * 3) * 1.6 : 0;
-        const jitterY = isSmash ? Math.cos(now * 0.052 + cIdx * 3) * 1.6 : 0;
-        const pulse = life === 1 ? (0.5 + 0.5 * Math.sin(now * 0.008)) : 0;
+        const jitterX = !reduce && isSmash ? Math.sin(now * 0.045 + r * 3) * 1.6 : 0;
+        const jitterY = !reduce && isSmash ? Math.cos(now * 0.052 + cIdx * 3) * 1.6 : 0;
+        const pulse = !reduce && life === 1 ? (0.5 + 0.5 * Math.sin(now * 0.008)) : 0;
 
         drawDot(
           ctx,
@@ -2758,6 +3060,34 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
           ctx.lineTo(sx + Math.cos(a) * (rPulse + 5), sy + Math.sin(a) * (rPulse + 5));
           ctx.stroke();
         }
+        ctx.restore();
+      }
+
+      // Paper Shockwave target lock-on reticle (when >= 3 pairs will smash)
+      if (activePreview.shockwaveTarget) {
+        const { r: sr, c: sc } = activePreview.shockwaveTarget;
+        const bx = sc * cell + cell * 0.1;
+        const by = sr * cell + cell * 0.1;
+        const bw = cell * 0.8;
+        ctx.save();
+        ctx.fillStyle = 'rgba(43, 36, 33, 0.14)';
+        ctx.fillRect(bx, by, bw, bw);
+        ctx.strokeStyle = '#2b2421';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 3]);
+        ctx.strokeRect(bx, by, bw, bw);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#f5b731';
+        ctx.lineWidth = 2;
+        const cx = (sc + 0.5) * cell;
+        const cy = (sr + 0.5) * cell;
+        const arm = cell * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(cx - arm, cy - arm);
+        ctx.lineTo(cx + arm, cy + arm);
+        ctx.moveTo(cx + arm, cy - arm);
+        ctx.lineTo(cx - arm, cy + arm);
+        ctx.stroke();
         ctx.restore();
       }
     }
@@ -2953,14 +3283,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       el('statSecondaryVal').textContent = String(Math.max(stats.bestScore, state.score));
     }
 
+    const statsBar = el('statsBar');
+    const rankPill = el('rankPill');
+    statsBar.classList.toggle('is-daily', isDaily);
+    rankPill.hidden = isDaily;
+
     const rank = Engine.getRank(state.bestSmash, state.score);
-    el('statRankEmoji').textContent = rank.emoji;
+    el('statRankIcon').innerHTML = RANK_SVGS[rank.id] || '';
     el('statRankName').textContent = t.ranks[rank.id];
 
     const muteBtn = el('muteBtn');
-    muteBtn.textContent = stats.muted ? '🔇' : '🔊';
+    muteBtn.innerHTML = stats.muted ? SOUND_OFF_SVG : SOUND_ON_SVG;
     muteBtn.setAttribute('aria-pressed', String(stats.muted));
     muteBtn.setAttribute('aria-label', stats.muted ? t.soundOff : t.soundOn);
+
+    const idleStart = state.folds === 0 && state.status === 'playing';
+    const restartBtn = el('restartBtn');
+    restartBtn.disabled = idleStart;
+    if (!restartArmed) {
+      restartBtn.textContent = t.restart;
+    } else {
+      restartBtn.textContent = t.restartConfirm;
+    }
+    el('shareBtn').hidden = idleStart;
   }
 
   function showResultOverlay() {
@@ -2969,7 +3314,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const rank = Engine.getRank(state.bestSmash, state.score);
     const won = state.status === 'won';
 
-    el('resultRankBadge').textContent = rank.emoji;
+    el('resultRankBadge').innerHTML = RANK_SVGS[rank.id] || '';
     el('resultTitle').textContent = won ? t.wonTitle : t.overTitle;
     el('resultSub').textContent = won ? t.wonSub(state.folds, state.dayKey) : t.overSub;
     el('totemCaption').textContent = t.totemBest(state.bestSmash);
@@ -2990,24 +3335,37 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function startNewGame(mode) {
+    disarmRestart();
     drag = null;
     hoverCrease = null;
+    pressedCrease = null;
     anim = null;
     particles = [];
     rings = [];
     shockBeams = [];
     hideResultOverlay();
     state = Engine.createInitialState(mode || state.mode);
-    el('shareToast').textContent = '';
     updateHUD();
     updatePreviewBanner(null);
     requestRender();
   }
 
-  async function copyShareReport(toastEl) {
+  async function copyShareReport(inlineToastEl) {
     const t = ui();
     const rank = Engine.getRank(state.bestSmash, state.score);
     const report = Engine.buildShareReport(state, currentLang(), t.ranks[rank.id]);
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'FOLD CLAP', text: report });
+        showToast(t.shared);
+        if (inlineToastEl) inlineToastEl.textContent = t.shared;
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
     let ok = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3027,12 +3385,16 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         ta.remove();
       } catch {}
     }
-    toastEl.textContent = ok ? t.copied : t.copyFailed;
-    setTimeout(() => {
-      if (toastEl.textContent === (ok ? t.copied : t.copyFailed)) {
-        toastEl.textContent = '';
-      }
-    }, 2600);
+    const msg = ok ? t.copied : t.copyFailed;
+    showToast(msg);
+    if (inlineToastEl) {
+      inlineToastEl.textContent = msg;
+      setTimeout(() => {
+        if (inlineToastEl.textContent === msg) {
+          inlineToastEl.textContent = '';
+        }
+      }, 2600);
+    }
   }
 
   function translate() {
@@ -3054,6 +3416,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     for (const node of document.querySelectorAll('[data-ui]')) {
       const val = tUi[node.dataset.ui];
       if (typeof val === 'string') node.textContent = val;
+    }
+    for (const btn of document.querySelectorAll('.crease-btn')) {
+      const { axis, line, dir } = btn.dataset;
+      if (axis && line && dir) {
+        btn.setAttribute('aria-label', tUi.creaseLabel(axis, Number(line), dir));
+      }
     }
 
     updateHUD();
@@ -3091,9 +3459,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   };
   el('modeEndless').onclick = () => startNewGame('endless');
   el('modeDaily').onclick = () => startNewGame('daily');
-  el('restartBtn').onclick = () => startNewGame(state.mode);
+  el('restartBtn').onclick = () => {
+    if (state.folds === 0 && state.status === 'playing') return;
+    if (state.status !== 'playing' || restartArmed) {
+      startNewGame(state.mode);
+      return;
+    }
+    restartArmed = true;
+    const btn = el('restartBtn');
+    btn.classList.add('btn-confirm');
+    btn.textContent = ui().restartConfirm;
+    clearTimeout(restartConfirmTimer);
+    restartConfirmTimer = setTimeout(disarmRestart, 2800);
+  };
   el('overlayRestart').onclick = () => startNewGame(state.mode);
-  el('shareBtn').onclick = () => copyShareReport(el('shareToast'));
+  el('shareBtn').onclick = () => copyShareReport(null);
   el('overlayShare').onclick = () => copyShareReport(el('overlayToast'));
 
   window.addEventListener('resize', resizeCanvas);

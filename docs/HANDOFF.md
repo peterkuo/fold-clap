@@ -1,8 +1,8 @@
 # 專案交接（fold-clap）
 
 ## 目標與使用情境
-- 建立全新原創純靜態離線網頁遊戲 **《FOLD 摺紙 / 對摺拍殺》（`fold-clap`）`v001 · Beta`**。
-- 支援手機單指全盤拖曳折紙與桌機滑鼠拖曳／點擊邊緣摺線點，提供即時 2.5D 半透明折紙預覽、重合拍碎金紅鎖定光暈、落單移印虛線落點預告、WebAudio 合成音效、無盡模式與每日一紙（Mulberry32 確定性種子）及一鍵複製 Emoji 摺痕戰報。
+- 建立原創純靜態離線網頁遊戲 **《FOLD 摺紙 / 對摺拍殺》（`fold-clap`）`v002 · Beta`**。
+- 支援手機單指全盤拖曳折紙與按住邊緣方向箭頭預覽（移開取消、放開對摺），提供即時 2.5D 半透明折紙預覽、淡雙色奇偶格紋、重合拍碎金紅鎖定光暈、≥3 對震波目標預覽框、每日一紙終局餘震特效、WebAudio 合成音效、防誤觸二次確認重開、Top Layer Toast、`navigator.share` 原生分享與剪貼簿回退。
 
 ## 使用者已確認的偏好、專案例外及原因
 - 首發試玩版標記為 `v001 · Beta`（`version.js` 維持 `const RELEASE = 'v001';`，UI 顯示 `v001 · Beta`）。
@@ -34,10 +34,17 @@ node tools/preview.mjs
 - GitHub Pages：`https://peterkuo.github.io/fold-clap/`（source: `main` `/`）
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：全數通過（含 18 語系 `directory-names.json`）。
-- 核心演算法單元測試（重合、移印、奇偶、壽命上限 4、時間共振、紙張震波、無盡防孤兒、每日種子確定性）：全數通過。
-- 待實機確認：iOS Safari / Android Chrome 加入主畫面後的手指拖曳折紙手感與音效音量平衡。
+- **v002 修繕摘要（依 `docs/REVIEW.md` Top 3 與關鍵 Bug）**：
+  1. 邊緣 20 顆摺線鈕改為方向箭頭 SVG + `pointerdown` 按住預覽、滑出取消、`pointerup` 才摺，補齊方向 `aria-label` 與鍵盤焦點預覽；底部 `#restartBtn` 於 0 摺停用、進行中改為 2.8 秒二次確認（R099）。
+  2. UI 全面去 Emoji 化（靜音鈕與 5 段位改純線條 SVG，版號去膠囊改純文字）；`<select id="language">` 收進「？」說明視窗；每日模式隱藏段位欄、0 摺隱藏底部 `#shareBtn`、縮小 `--top-gap` 並將 `--board-size` 放寬至 `56dvh`（R100）。
+  3. 補齊和紙淡雙色奇偶格紋、`previewFold` ≥3 對震波目標鎖定框、每日一紙 `finalEchoTarget` 光環粒子音效與第 7 條規則說明、`prefers-reduced-motion` 動畫降階、`navigator.share` 優先＋剪貼簿回退、`buildShareReport` 超過 24 摺補 `…(+N)`、以及 `popover="manual"` Top Layer Toast（R098）。
+- `node tools/prepare-preview.mjs`：進版至 `v002` 並重建 `offline.html`。
+- `node --test tools/verify.mjs`：18/18 全數通過。
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs fold-clap`：PASS（0 error, 0 warn）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs fold-clap`：PASS（5/5 gates）。
+- 引擎新增邏輯（`shockwaveTarget` 預覽、`…(+N)` 戰報截斷標記）驗證通過。
+- 待實機確認：iOS Safari / Android Chrome 加入主畫面後的手指拖曳折紙手感與按住邊緣箭頭取消距離。
 
 ## 已知限制與下一步
-- 本輪為 `v001 · Beta` 試玩版；後續可視玩家回饋調整難度曲線、加入更多每日謎題變化或連擊視覺回饋。
-- `webApps` 公開清單登記待主協調者統一收尾。
+- 本輪為 `v002 · Beta`；後續可視玩家回饋評估每日一紙目標摺數（Par）與含對稱圖騰 PNG 戰報圖卡匯出。
+- `webApps` 公開清單登記維持未動（依指示暫不加入公開目錄）。

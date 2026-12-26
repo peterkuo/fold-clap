@@ -100,6 +100,7 @@
         flapDotCount: 0,
         smashes: [],
         transfers: [],
+        shockwaveTarget: null,
         nextGrid: cloneGrid(grid)
       };
     }
@@ -140,6 +141,8 @@
       }
     }
 
+    const shockwaveTarget = smashes.length >= 3 ? findLowestLifeDot(nextGrid) : null;
+
     return {
       valid: flapDotCount > 0,
       axis,
@@ -148,6 +151,7 @@
       flapDotCount,
       smashes,
       transfers,
+      shockwaveTarget,
       nextGrid
     };
   }
@@ -386,7 +390,7 @@
   function buildShareReport(state, lang, rankName) {
     const rank = getRank(state.bestSmash, state.score);
     const isZh = lang === 'zh-TW' || lang === 'zh-CN';
-    const creaseStrip = state.history
+    const creaseStripBase = state.history
       .slice(0, 24)
       .map(h => {
         if (h.shockwave) return '🌊';
@@ -395,6 +399,7 @@
         return h.axis === 'h' ? '➖' : '➗';
       })
       .join('');
+    const creaseStrip = creaseStripBase + (state.history.length > 24 ? `…(+${state.history.length - 24})` : '');
 
     const url = 'https://peterkuo.github.io/fold-clap/';
     if (state.mode === 'daily') {
@@ -433,6 +438,7 @@
     createEmptyGrid,
     cloneGrid,
     countDots,
+    findLowestLifeDot,
     isValidFold,
     isOnFlap,
     mirrorCell,
