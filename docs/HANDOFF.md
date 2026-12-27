@@ -48,3 +48,7 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 本輪為 `v002 · Beta`；後續可視玩家回饋評估每日一紙目標摺數（Par）與含對稱圖騰 PNG 戰報圖卡匯出。
 - `webApps` 公開清單登記維持未動（依指示暫不加入公開目錄）。
+
+## Wave 3 CSS 回補（v003，2026-12-27）
+- 補齊全域 `[hidden] { display: none !important; }`（R105），並修正手機 390px 下 `.board-frame` `--board-size`（`calc(100vw - 56px)` -> `calc(100vw - 84px)`）以消除 `section.stage-wrap` 內部水平溢位。
+- 升版 `v002 -> v003` 並重建 `offline.html`；`verify.mjs`、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。

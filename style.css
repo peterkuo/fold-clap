@@ -17,6 +17,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 :root { --top-gap: 28px; }
@@ -299,7 +300,7 @@ button:disabled {
 }
 
 .board-frame {
-  --board-size: min(calc(100vw - 56px), 420px, 56dvh);
+  --board-size: min(calc(100vw - 84px), 420px, 56dvh);
   display: grid;
   grid-template-columns: 26px var(--board-size) 26px;
   grid-template-rows: 26px var(--board-size) 26px;
